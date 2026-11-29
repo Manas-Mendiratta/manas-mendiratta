@@ -236,7 +236,6 @@ function buildMedia(box, item) {
         <div class="video-progress">
           <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Video progress">
         </div>
-        <div class="control-row">
           <span class="video-time">00:00 / 00:00</span>
           <button class="mute-toggle" type="button" aria-label="Mute">${ICON_VOLUME}</button>
           <input type="range" class="volume-bar" min="0" max="1" step="0.05" value="1" aria-label="Volume">
