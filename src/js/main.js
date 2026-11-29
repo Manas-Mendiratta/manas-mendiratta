@@ -366,7 +366,7 @@ async function toggleFullscreen(element) {
 /* ---------- Projects: cards, filters, modal ---------- */
 function cardHTML(p, i) {
   return `
-    <button class="card" type="button" data-i="${i}" style="animation-delay:${(i % 6) * 60}ms">
+    <button class="card" type="button" data-i="${i}" data-media-type="${esc(p.mediaType || "video")}" style="animation-delay:${(i % 6) * 60}ms">
       <div class="thumb">${mediaImg(thumbOf(p), p.title + " thumbnail")}</div>
       <h3>${esc(p.title)}</h3>
       <p class="meta">${esc(p.category)}${p.year ? ", " + esc(p.year) : ""}</p>
