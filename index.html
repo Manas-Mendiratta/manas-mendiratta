@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manas Mendiratta – Video Editor, Videographer & Cinematographer</title>
+  <meta name="description"
+    content="Portfolio of Manas Mendiratta: video editing, cinematography, color grading and brand films. Available for commissions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Manas Mendiratta – Video Editor, Videographer & Cinematographer">
+  <meta property="og:description" content="Stories shaped frame by frame.">
+  <meta property="og:image" content="https://yourdomain.com/assets/images/og-image.jpg">
+  <meta property="og:url" content="https://yourdomain.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./src/css/style.css">
+</head>
+
+<body>
+  <div class="loader" id="loader" aria-hidden="true"><span data-brand></span></div>
+
+  <header class="nav" id="nav">
+    <a href="#home" class="brand" data-brand>Manas Mendiratta</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu"
+      aria-expanded="false"><span></span><span></span></button>
+    <nav id="navMenu" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <span>|</span>
+      <span class="socials" data-socials></span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <video id="heroVideo" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      <div class="hero-shade"></div>
+      <div class="hero-inner">
+        <p class="timecode" aria-hidden="true">REC <span id="tc">00:00:00:00</span></p>
+        <h1 data-brand>Manas Mendiratta</h1>
+        <p class="hero-title" data-titleline></p>
+        <p class="hero-tag" data-tagline></p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#work">Explore My Work</a>
+          <a class="btn btn" href="#services">Book a Project</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="wrap">
+        <h2 class="reveal">Selected Work</h2>
+        <div class="filters reveal" id="filters" role="group" aria-label="Filter projects"></div>
+        <div class="grid" id="grid"></div>
+        <p class="empty" id="empty" hidden>No projects in this category yet. Check back soon.</p>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="wrap">
+        <h2 class="reveal">Services & Packages</h2>
+        <ul class="services" id="services-list"></ul>
+        <div class="packages-wrap reveal" id="packages-wrap"></div>
+        <div class="terms-grid reveal" id="terms-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap about">
+        <figure class="reveal">
+          <img data-media id="portrait" alt="Portrait of Manas Mendiratta" loading="lazy" width="800" height="1000">
+        </figure>
+        <div class="reveal">
+          <h2>About</h2>
+          <p class="lead">I'm Manas, a video editor and cinematographer based in New Delhi. I handle the shoot and the
+            edit myself, so nothing gets lost between the two.</p>
+          <h3>Philosophy</h3>
+          <p>Brand films, reels, and podcasts planned for the platform before the camera rolls, then shot and edited end
+            to end.</p>
+          <h3>Experience & specialisations</h3>
+          <p>Campaigns and content across food, hospitality, lifestyle, and short-form storytelling, including work with
+            brands like Lee Kum Kee and MRK Foods.</p>
+          <h3>Gear & Workflow</h3>
+          <p>End-to-end shooting, lighting direction, pacing, sound cleanup, color grading, and motion graphics.</p>
+          <div class="software" id="software" aria-label="Software"></div>
+        </div>
+      </div>
+    </section>
+    <section class="section contact" id="contact">
+      <div class="wrap contact-grid">
+        <div class="reveal">
+          <h2>Have a project in mind?</h2>
+          <p class="lead">Share your date and the kind of content you need, and I'll reply with a confirmed quote and
+            available slots. Dates fill up quickly, so book early.</p>
+          <div class="cta-row" style="margin-bottom: 1.5rem;">
+            <button class="btn" type="button" data-quote data-mode="contact" data-plan="Not sure yet">Get in
+              Contact</button>
+            <button class="btn btn-primary" type="button" data-quote data-mode="quote" data-plan="Not sure yet">Custom
+              Quote</button>
+          </div>
+          <ul class="contact-list" id="contact-list"></ul>
+        </div>
+        <div class="reveal contact-aside">
+          <h3>How Booking Works</h3>
+          <p>Select <strong>Get in Contact</strong> for general questions, collaborations, or availability checks, or
+            <strong>Custom Quote</strong> to request pricing for a shoot, edit package, or monthly retainer.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot">
+      <div><strong data-brand></strong>
+        <p data-titleline></p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <span class="socials" data-socials></span>
+    </div>
+    <div class="wrap foot-base"><small>© <span id="year"></span> <span data-brand></span>. All rights reserved.</small>
+      <button class="totop" id="toTop" aria-label="Back to top">Back to top</button>
+    </div>
+  </footer>
+
+  <!-- Project viewer modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+    <div class="modal-box" id="modalBox" data-layout="landscape">
+      <div class="project-navigation">
+        <button id="prevProject" aria-label="Previous project" title="Previous project (←)">&#8592;</button>
+        <span id="projectCounter">1 / 1</span>
+        <button id="nextProject" aria-label="Next project" title="Next project (→)">&#8594;</button>
+      </div>
+      <button class="modal-close" id="mClose" aria-label="Close">Close</button>
+      <div class="player" id="mPlayer"></div>
+      <div class="modal-info">
+        <p class="meta" id="mMeta"></p>
+        <h3 id="mTitle"></h3>
+        <p id="mDetails"></p>
+        <p class="meta" id="mRole"></p>
+        <ul class="tags" id="mTools"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote / Booking popup (Primary Theme) -->
+  <dialog class="quote-dialog" id="quote" aria-labelledby="qt">
+    <button class="quote-close" id="quoteClose" type="button" aria-label="Close quote modal">&times;</button>
+    <p class="quote-eyebrow" id="qEyebrow">Booking &amp; Enquiries</p>
+    <h2 id="qt">Want a custom quote?</h2>
+    <p class="lead quote-lead" id="qLead">Tell me about your project. I'll reply with a quote and open dates.</p>
+    <form class="form quote-form" id="qform" novalidate>
+      <input type="hidden" name="inquiry_type" id="qInquiryType" value="Custom Quote">
+      <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="two">
+        <label>Your name<input name="name" placeholder="e.g. John Doe" required autocomplete="name"></label>
+        <label>Phone / WhatsApp<input name="phone" type="tel" placeholder="e.g. +91-9876543210" required
+            autocomplete="tel"></label>
+      </div>
+      <label>Email<input name="email" type="email" placeholder="e.g. john@creslog.in" required
+          autocomplete="email"></label>
+      <div class="two">
+        <label>Project type<select name="project_type" required>
+            <option value="">Choose one</option>
+            <option>Reel / Short-film</option>
+            <option>YouTube or Feature video</option>
+            <option>Brand film</option>
+            <option>Food / Restaurant shoot</option>
+            <option>Podcast</option>
+            <option>Monthly content</option>
+            <option>Other</option>
+          </select></label>
+        <label>Plan you're interested in<select name="plan" id="planSel">
+            <option value="Not sure yet">Not sure yet</option>
+          </select></label>
+      </div>
+      <div class="two">
+        <label>Location of shoot<input name="location" placeholder="e.g. Gurugram"></label>
+        <label>Preferred date<input name="date" type="date"></label>
+      </div>
+      <label>Brand / business name<input name="brand" placeholder="e.g. Creslog Pvt. Ltd."></label>
+      <label>Project details<textarea name="details" rows="3"
+          placeholder="What are you making and where will it be posted?"></textarea></label>
+      <button class="btn btn-primary" type="submit" id="qsubmit">Get a custom quote</button>
+      <p class="form-note" id="qmsg" role="status"></p>
+    </form>
+  </dialog>
+
+  <script type="module" src="./src/js/projects.js"></script>
+  <script type="module" src="./src/js/main.js"></script>
+</body>
+
+</html>
