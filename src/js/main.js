@@ -405,7 +405,6 @@ function openModal(i) {
   $("#mDetails").textContent = p.details || p.description;
   $("#mRole").textContent = p.role ? "Role: " + p.role : "";
   $("#mTools").innerHTML = (p.software || []).map(t => `<li>${esc(t)}</li>`).join("");
-  $("#projectCounter").textContent = `${i + 1} / ${PROJECTS.length}`;
 
   $("#modal").hidden = false;
   document.body.style.overflow = "hidden";
@@ -631,8 +630,6 @@ function initUI() {
     const c = e.target.closest(".card");
     if (c) openModal(+c.dataset.i);
   };
-  $("#prevProject").onclick = () => navigateProject(-1);
-  $("#nextProject").onclick = () => navigateProject(1);
   $("#mClose").onclick = closeModal;
   $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
 
