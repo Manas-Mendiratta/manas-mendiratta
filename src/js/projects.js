@@ -402,6 +402,115 @@ export const PROJECTS = [
     mediaType: "image",
     aspectRatio: "3:4",
     software: ["Photoshop"]
-  }
-
+  },
+  {
+    title: "Rice Paper Rolls",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799731/Rice_Paper_Rolls.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+  {
+    title: "Pesto Sandwich",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799731/Pesto_Sandwich_Photo.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+  {
+    title: "Vietnamese Pho",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799731/Vietnamese_Ph%C3%B6.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+  {
+    title: "Luxe Shisha Menu Launch Photo",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799731/Menu_Launch_Photo.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+  {
+    title: "Soba Noodles",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799731/Soba_Noodles.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+  {
+    title: "Challah Bread",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799730/Challah_Bread.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+  {
+    title: "Plated Crepe",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799730/Crepe.jpg",
+    mediaType: "image",
+    aspectRatio: "4:3",
+    software: ["Photoshop"]
+  },
+   {
+    title: "Chocolate and Coffee Verine",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799730/Chocolate_and_Coffe_Verine.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+   {
+    title: "Lotus Biscoff Crepe",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799730/Lotus_Biscoff.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
+   {
+    title: "Drumsticks of Heaven",
+    category: "Photography",
+    year: "2026",
+    description: "",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799730/Drumstick_of_Heaven.jpg",
+    mediaType: "image",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
+  },
 ];
