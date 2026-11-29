@@ -232,6 +232,8 @@ function buildMedia(box, item) {
       <button class="big-play" type="button" aria-label="Play video">
         <span class="pp">${ICON_PLAY}</span>
       </button>
+       </div>
+        <div class="control-row">
       <div class="video-controls">
         <div class="video-progress">
           <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Video progress">
