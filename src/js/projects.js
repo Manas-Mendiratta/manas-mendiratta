@@ -19,8 +19,8 @@ export const SITE = {
 export const HERO_VIDEO = "assets/videos/hero-loop.mp4";
 
 export const CATEGORIES = [
-  "Short Films", "Commercial Advertisements", "Brand Films", "Music Videos",
-  "Reels & Short-Form", "Documentaries", "Motion Graphics", "Phonk Edit", "Public"
+  "Short Films", "AI Generated",
+  "Reels & Short-Form", "Documentaries", "Motion Graphics", "Phonk Edit"
 ];
 
 export const SOFTWARE = [
@@ -70,11 +70,158 @@ export const PROJECTS = [
     year: "2024",
     description: "A Short Film by Trilochana Productions.",
     details: "Shot on a tight schedule and taken through the edit and finishing.",
-    role: "Director of Photography, Editor, Colorist",
+    role: "Assistant Director, Assistant Director of Photography, Editor",
     videoUrl: "https://youtu.be/r3uMYbaqawc?si=loU1dbRQ4hY3Areh",
     thumbnail: "",
     mediaType: "video",
     aspectRatio: "16:9",
+    software: ["Premiere Pro", "After Effects"]
+  },
+   {
+    title: "Perfora Electric Toothbrush (AI)",
+    category: "AI Generated",
+    year: "2025",
+    description: "An AI Generated Video Made For Perfora's Newly Launched Electric Toothbrush",
+    details: "",
+    role: "Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795983144/Perfora_assignmet_2.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795983220/Toothbrush_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Google Flow", "Premiere Pro", "After Effects"]
+  },
+  {
+    title: "Motion Graphic Podcast Trailer",
+    category: "Motion Graphics",
+    year: "2026",
+    description: "A Motion Graphic Podcast Trailer to keep the Audience Hooked",
+    details: "",
+    role: "Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795983053/rontrailer2_1.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795983225/Motion_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "16:9",
+    software: ["Premiere Pro", "After Effects"]
+  },
+  {
+    title: "Chef Sanjeev Kapoor",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "Promotional Edit of Honorable Chef Sanjeev Kapoor",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798793/Chef_Sanjeev_Kapoor.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865363/Chef_Sanjeev_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+   {
+    title: "Chef Nishant Chaubey",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "RakshaBandhan and Onam feature with Chef Nishant Chaubey.",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798914/Chef_Nishant_Chaubey.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865362/Chef_Nishant_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+  {
+    title: "Chef Ranveer Brar",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "Promotional Edit of Honorable Chef Ranveer Brar",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798782/Chef_Ranveer_Brar.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865363/Chef_Ranveer_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+   {
+    title: "Pastry 6 Months Journey Video",
+    category: "Short Films",
+    year: "2026",
+    description: "Shot moments and struggles For 6 Months and Complied into ne single short film which made the students laugh and get emotional",
+    details: "",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://youtu.be/JyaPVflvYv8",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865354/Pastry_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "16:9",
+    software: ["Premiere Pro", "After Effects"]
+  },
+  {
+    title: "Honerable Chef Satish Arora",
+    category: "Documentaries",
+    year: "2026",
+    description: "Documentary-style feature with Chef Satish Arora.",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798901/Satish_Arora_Documentry.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865356/Satish_Arora_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+  {
+    title: "Mr. Honerable",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "Cinematic backlit short-form edit.",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798771/Backlit_Cinematic_Hook.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865361/Backlit_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+   {
+    title: "Culinary 6 Months Journey Video",
+    category: "Short Films",
+    year: "2026",
+    description: "Shot moments and struggles For 6 Months and Complied into ne single short film which made the students laugh and get emotional.",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://youtu.be/pQjbdM-e_xE",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795984383/Culinary_journey_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+  {
+    title: "Coconut Gelato",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "Freshly Made and Plated Coconut Gelato",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798804/Coconut_Gelato.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865348/Coconut_Gelato_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+  {
+    title: "Dark Cinematic Edit For American Pecan Struddle",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "Hand Pulled American Pecan & Wild Mushroom Struddle In Making",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798773/Dark_Cinematic_Pecan_and_Wild_Mushroom_Strudel.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865348/Dark_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+  {
+    title: "Biryani Matka Magic",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "Hook-driven short-form edit.",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798766/Biryani_Falling_vfx_Hook.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865362/Biryani_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
     software: ["Premiere Pro", "After Effects"]
   },
   {
@@ -90,76 +237,11 @@ export const PROJECTS = [
     software: ["Premiere Pro"]
   },
   {
-    title: "Chef Sanjeev Kapoor",
-    category: "Reels & Short-Form",
-    year: "2026",
-    description: "Promotional Edit of Honorable Chef Sanjeev Kapoor",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798793/Chef_Sanjeev_Kapoor.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865363/Chef_Sanjeev_thumb.jpg",
-    mediaType: "video",
-    aspectRatio: "9:16",
-    software: ["Premiere Pro"]
-  },
-  {
-    title: "Chef Ranveer Brar",
-    category: "Reels & Short-Form",
-    year: "2026",
-    description: "Promotional Edit of Honorable Chef Ranveer Brar",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798782/Chef_Ranveer_Brar.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865363/Chef_Ranveer_thumb.jpg",
-    mediaType: "video",
-    aspectRatio: "9:16",
-    software: ["Premiere Pro"]
-  },
-  {
-    title: "Chef Nishant Chaubey",
-    category: "Reels & Short-Form",
-    year: "2026",
-    description: "RakshaBandhan and Onam feature with Chef Nishant Chaubey.",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798914/Chef_Nishant_Chaubey.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865362/Chef_Nishant_thumb.jpg",
-    mediaType: "video",
-    aspectRatio: "9:16",
-    software: ["Premiere Pro"]
-  },
-  {
-    title: "Biryani Matka Magic",
-    category: "Reels & Short-Form",
-    year: "2026",
-    description: "Hook-driven short-form edit.",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798766/Biryani_Falling_vfx_Hook.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865362/Biryani_thumb.jpg",
-    mediaType: "video",
-    aspectRatio: "9:16",
-    software: ["Premiere Pro", "After Effects"]
-  },
-  {
-    title: "Super Bikes Promo",
-    category: "Reels & Short-Form",
-    year: "2024",
-    description: "Promotional Edit for Super Bikes Dealer",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795867351/Super_Bikes_Promo.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865361/Bike_thumb.jpg",
-    mediaType: "video",
-    aspectRatio: "16:9",
-    software: ["Premiere Pro"]
-  },
-  {
-    title: "Mr. Honerable",
-    category: "Reels & Short-Form",
-    year: "2026",
-    description: "Cinematic backlit short-form edit.",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798771/Backlit_Cinematic_Hook.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865361/Backlit_thumb.jpg",
-    mediaType: "video",
-    aspectRatio: "9:16",
-    software: ["Premiere Pro"]
-  },
-  {
     title: "AZOOL Hookah Launch",
     category: "Reels & Short-Form",
     year: "2026",
     description: "Product reveal edit for Azool Hookah.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798759/Azool_Hookah_Product_Shoot.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865360/Azool_thumb.jpg",
     mediaType: "video",
@@ -171,6 +253,7 @@ export const PROJECTS = [
     category: "Reels & Short-Form",
     year: "2026",
     description: "Alumni Ishaan Arora shares his industry journey as a chef.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798872/Student_after_School_Journey.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865360/After_School_thumb.jpg",
     mediaType: "video",
@@ -178,10 +261,23 @@ export const PROJECTS = [
     software: ["Premiere Pro"]
   },
   {
+    title: "Super Bikes Promo",
+    category: "Reels & Short-Form",
+    year: "2024",
+    description: "Promotional Edit for Super Bikes Dealer",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795867351/Super_Bikes_Promo.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865361/Bike_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "16:9",
+    software: ["Premiere Pro"]
+  },
+  {
     title: "USA Blueberry Event",
     category: "Reels & Short-Form",
     year: "2026",
     description: "Event coverage for USA Blueberry.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798894/USA_Blueberry_Event.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865358/USA_Blueberry_thumb.jpg",
     mediaType: "video",
@@ -193,6 +289,7 @@ export const PROJECTS = [
     category: "Reels & Short-Form",
     year: "2026",
     description: "Student-prepared street food buffet showcase.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798873/Street_Food_Buffet.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865358/Street_food_thumb.jpg",
     mediaType: "video",
@@ -204,8 +301,21 @@ export const PROJECTS = [
     category: "Reels & Short-Form",
     year: "2026",
     description: "Promotional edit for Lee Kum Kee Japanese Style Soya Sauce.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798899/Lee_Kum_Kee_Soya_Sauce.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865357/Soya_Sauce_thumb.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: ["Premiere Pro"]
+  },
+  {
+    title: "Culinary Course Advertisment",
+    category: "Reels & Short-Form",
+    year: "2026",
+    description: "Scroll Stoping Course Advertisment for Marketing the Course",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798787/Culinary_Course_Advertisment.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865348/Culinar_Ad_thumb.jpg",
     mediaType: "video",
     aspectRatio: "9:16",
     software: ["Premiere Pro"]
@@ -215,6 +325,7 @@ export const PROJECTS = [
     category: "Reels & Short-Form",
     year: "2026",
     description: "Event recap edit for Snowberry.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798829/Snowberry_Gelato_Party.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865357/Snowberry_thumb.jpg",
     mediaType: "video",
@@ -226,6 +337,7 @@ export const PROJECTS = [
     category: "Reels & Short-Form",
     year: "2026",
     description: "Student and internship journey testimonial.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798867/Professional_Student_Testimonial.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865355/Professional_student_thumb.jpg",
     mediaType: "video",
@@ -237,6 +349,7 @@ export const PROJECTS = [
     category: "Reels & Short-Form",
     year: "2026",
     description: "Masterclass event coverage for Pearl Academy and American Pecan.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798815/Pecan_and_Pearl_Academy_Event.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865355/Pecan_Pearl_thumb.jpg",
     mediaType: "video",
@@ -248,6 +361,7 @@ export const PROJECTS = [
     category: "Reels & Short-Form",
     year: "2026",
     description: "Comparison piece exploring pastry/bakery and culinary dynamics.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798777/Culinary_vs_Pastry.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865354/Pastry_vs_Culinary_thumb.jpg",
     mediaType: "video",
@@ -259,6 +373,7 @@ export const PROJECTS = [
     category: "Phonk Edit",
     year: "2025",
     description: "High-energy promotional edit.",
+    role: "Cinematographer, Editor",
     videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795865366/Russian_Hookah_Phonk.mp4",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795866347/Russian_thumb.jpg",
     mediaType: "video",
@@ -266,25 +381,16 @@ export const PROJECTS = [
     software: ["Premiere Pro"]
   },
   {
-    title: "Honerable Chef Satish Arora",
-    category: "Documentaries",
-    year: "2026",
-    description: "Documentary-style feature with Chef Satish Arora.",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798901/Satish_Arora_Documentry.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865356/Satish_Arora_thumb.jpg",
-    mediaType: "video",
-    aspectRatio: "9:16",
-    software: ["Premiere Pro"]
-  },
-  {
-    title: "Lee Kum Kee Oyster Sauce",
+    title: "OG Chevrolet Sail",
     category: "Reels & Short-Form",
     year: "2026",
-    description: "Promotional video for Lee Kum Kee Vegetarian Oyster Flavoured Sauce.",
-    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795798877/Lee_Kum_Kee_Oyster_Sauce.mp4",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865353/Oyster_Sauce_thumb.jpg",
+    description: "Tribute To A Scarce Sedan Chevrolet Sail",
+    role: "Cinematographer, Editor",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1795874170/Chevy_Sail.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865348/Chevy_thumb.jpg",
     mediaType: "video",
-    aspectRatio: "9:16",
+    aspectRatio: "16:9",
     software: ["Premiere Pro"]
   }
+
 ];
