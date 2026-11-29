@@ -7,7 +7,7 @@ export const SITE = {
   email: env.VITE_SITE_EMAIL || "",
   phone: env.VITE_SITE_PHONE || "",
   whatsapp: env.VITE_SITE_WHATSAPP || "",
-  photo:"https://res.cloudinary.com/v8cdtyxp/image/upload/v1795993739/ef9433ec-a956-4c65-841a-7a0b71b8d633.png",
+  photo:"https://res.cloudinary.com/v8cdtyxp/image/upload/v1795994329/529092a0-3d84-422b-a31f-b77b89d0e0bb.png",
   socials: {
     LinkedIn: env.VITE_SOCIAL_LINKEDIN || "",
     Instagram: env.VITE_SOCIAL_INSTAGRAM || "",
