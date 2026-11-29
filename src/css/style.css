@@ -415,28 +415,6 @@ p {
   background: var(--accent)
 }
 
-.big-play {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(0, 0, 0, .25)
-}
-
-.player:not(.paused) .big-play {
-  display: none
-}
-
-.big-play .pp {
-  width: 88px;
-  height: 88px
-}
-
-.big-play svg {
-  width: 30px;
-  height: 30px
-}
-
 .nofile {
   position: absolute;
   inset: auto 0 0;
@@ -741,31 +719,14 @@ p {
   animation: cardIn .45s var(--ease)
 }
 
-.modal-header {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3.4rem;
-  padding: .6rem 5.5rem;
-}
-
 .modal-close {
   position: absolute;
-  top: 50%;
-  right: .8rem;
-  transform: translateY(-50%);
+  top: .6rem;
+  right: .6rem;
   z-index: 5;
   padding: .4rem .9rem;
   background: var(--bg);
-  border: 1px solid var(--line);
-  font-size: .85rem;
-  transition: border-color .2s, color .2s;
-}
-
-.modal-close:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  font-size: .85rem
 }
 
 .modal-info {
@@ -792,30 +753,6 @@ p {
   color: var(--muted)
 }
 
-/* Project window layouts: set by JS from the media's real or configured aspect ratio */
-.modal-box[data-layout=landscape] .player {
-  width: 100%
-}
-
-.modal-box[data-layout=portrait] {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding: 0
-  }
-
-  .modal-box[data-layout=portrait] .modal-header {
-    width: 100%;
-    margin: 0;
-  }
-
-  .modal-box[data-layout=portrait] .player {
-    height: min(68vh, 620px)
-  }
-
-  .modal-box[data-layout=portrait] .modal-info {
-    padding: 1.2rem 1.2rem 2rem;
-    justify-self: stretch
-  }
 /* Project window layouts: set by JS from the media's real or configured aspect ratio */
 .modal-box[data-layout=landscape] .player {
   width: 100%
@@ -1163,40 +1100,6 @@ p {
   margin-left: auto;
 }
 
-/* Previous / next navigation */
-
-.project-navigation {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 12px;
-}
-
-.project-navigation button {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.25);
-  background: transparent;
-  color: white;
-  font-size: 19px;
-  cursor: pointer;
-  transition: .2s;
-}
-
-.project-navigation button:hover {
-  background: white;
-  color: black;
-}
-
-.project-navigation span {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #aaa;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Fullscreen controls visibility */
 
 .player:fullscreen .video-controls,
@@ -1234,15 +1137,6 @@ p {
   }
 
   .media-fullscreen {
-    width: 34px;
-    height: 34px;
-  }
-
-  .project-navigation {
-    padding: 8px;
-  }
-
-  .project-navigation button {
     width: 34px;
     height: 34px;
   }
