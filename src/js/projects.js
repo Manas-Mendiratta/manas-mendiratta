@@ -7,7 +7,7 @@ export const SITE = {
   email: env.VITE_SITE_EMAIL || "",
   phone: env.VITE_SITE_PHONE || "",
   whatsapp: env.VITE_SITE_WHATSAPP || "",
-  photo:"https://res.cloudinary.com/v8cdtyxp/image/upload/v1795994329/529092a0-3d84-422b-a31f-b77b89d0e0bb.png",
+  photo:"https://res.cloudinary.com/v8cdtyxp/image/upload/v1795994963/3eaa80a8-1f6a-4de2-ac2d-99e7b5be2172.png",
   socials: {
     LinkedIn: env.VITE_SOCIAL_LINKEDIN || "",
     Instagram: env.VITE_SOCIAL_INSTAGRAM || "",
@@ -399,7 +399,7 @@ export const PROJECTS = [
     description: "Chef Anil Rohira Felchlin Switzerland Represetative India, made a hand pulled molten sugar showpeice",
     role: "Cinematographer, Editor",
     thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799731/Sugar_Showpiece.jpg",
-    mediaType: "photo",
+    mediaType: "image",
     aspectRatio: "3:4",
     software: ["Photoshop"]
   }
