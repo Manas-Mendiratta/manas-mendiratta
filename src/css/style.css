@@ -1100,6 +1100,38 @@ p {
   margin-left: auto;
 }
 
+/* Compact controls for narrow portrait player */
+.modal-box[data-layout=portrait] .video-controls {
+  padding: 18px 10px 10px;
+}
+
+.modal-box[data-layout=portrait] .control-row {
+  gap: 6px;
+}
+
+.modal-box[data-layout=portrait] .control-row .video-time {
+  font-size: 10px;
+}
+
+.modal-box[data-layout=portrait] .volume-bar {
+  display: none;
+}
+
+.modal-box[data-layout=portrait] .speed-select {
+  padding: 3px 4px;
+  font-size: 10px;
+}
+
+.modal-box[data-layout=portrait] .media-fullscreen {
+  width: 30px;
+  height: 30px;
+}
+
+.modal-box[data-layout=portrait] .media-fullscreen svg {
+  width: 16px;
+  height: 16px;
+}
+
 /* Fullscreen controls visibility */
 
 .player:fullscreen .video-controls,
