@@ -20,7 +20,7 @@ export const HERO_VIDEO = "assets/videos/hero-loop.mp4";
 
 export const CATEGORIES = [
   "Short Films", "AI Generated",
-  "Reels & Short-Form", "Documentaries", "Motion Graphics", "Phonk Edit"
+  "Reels & Short-Form", "Documentaries", "Motion Graphics", "Phonk Edit", "Photography"
 ];
 
 export const SOFTWARE = [
@@ -391,6 +391,17 @@ export const PROJECTS = [
     mediaType: "video",
     aspectRatio: "16:9",
     software: ["Premiere Pro"]
+  },
+  {
+    title: "Sugar Showpeice",
+    category: "Photography",
+    year: "2026",
+    description: "Chef Anil Rohira Felchlin Switzerland Represetative India, made a hand pulled molten sugar showpeice",
+    role: "Cinematographer, Editor",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795799731/Sugar_Showpiece.jpg",
+    mediaType: "photo",
+    aspectRatio: "3:4",
+    software: ["Photoshop"]
   }
 
 ];
