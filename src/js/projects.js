@@ -140,17 +140,16 @@ export const PROJECTS = [
     software: ["Premiere Pro"]
   },
    {
-    title: "Pastry 6 Months Journey Video",
+    title: "Culinary 6 Months Journey Video",
     category: "Short Films",
     year: "2026",
-    description: "Shot moments and struggles For 6 Months and Complied into ne single short film which made the students laugh and get emotional",
-    details: "",
+    description: "Shot moments and struggles For 6 Months and Complied into ne single short film which made the students laugh and get emotional.",
     role: "Cinematographer, Editor",
-    videoUrl: "https://youtu.be/JyaPVflvYv8",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865354/Pastry_thumb.jpg",
+    videoUrl: "https://youtu.be/pQjbdM-e_xE",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795984383/Culinary_journey_thumb.jpg",
     mediaType: "video",
     aspectRatio: "16:9",
-    software: ["Premiere Pro", "After Effects"]
+    software: ["Premiere Pro"]
   },
   {
     title: "Honerable Chef Satish Arora",
@@ -177,16 +176,17 @@ export const PROJECTS = [
     software: ["Premiere Pro"]
   },
    {
-    title: "Culinary 6 Months Journey Video",
+    title: "Pastry 6 Months Journey Video",
     category: "Short Films",
     year: "2026",
-    description: "Shot moments and struggles For 6 Months and Complied into ne single short film which made the students laugh and get emotional.",
+    description: "Shot moments and struggles For 6 Months and Complied into ne single short film which made the students laugh and get emotional",
+    details: "",
     role: "Cinematographer, Editor",
-    videoUrl: "https://youtu.be/pQjbdM-e_xE",
-    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795984383/Culinary_journey_thumb.jpg",
+    videoUrl: "https://youtu.be/JyaPVflvYv8",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1795865354/Pastry_thumb.jpg",
     mediaType: "video",
-    aspectRatio: "9:16",
-    software: ["Premiere Pro"]
+    aspectRatio: "16:9",
+    software: ["Premiere Pro", "After Effects"]
   },
   {
     title: "Coconut Gelato",
