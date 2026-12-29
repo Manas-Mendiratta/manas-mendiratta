@@ -1382,3 +1382,219 @@ dialog.quote-dialog h2 {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================
+   VIDEO TESTIMONIALS CAROUSEL
+========================================== */
+.testimonials-section {
+  padding-top: clamp(3.5rem, 7vw, 6rem);
+  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  overflow: hidden;
+}
+
+.testimonials-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.testimonials-heading h2 {
+  margin-bottom: 0;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: .76rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin-bottom: .65rem;
+}
+
+.testimonial-controls {
+  display: flex;
+  gap: .6rem;
+  flex: none;
+}
+
+.testimonial-arrow {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  transition: color .25s, border-color .25s, background .25s, transform .25s;
+}
+
+.testimonial-arrow:hover:not(:disabled) {
+  color: var(--bg);
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+
+.testimonial-arrow:active:not(:disabled) {
+  transform: scale(.94);
+}
+
+.testimonial-arrow:disabled {
+  opacity: .28;
+  cursor: default;
+}
+
+.testimonial-viewport {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: .25rem .15rem 1rem;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+}
+
+.testimonial-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.testimonial-track {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  width: max-content;
+  min-width: 100%;
+}
+
+.testimonial-card {
+  flex: 0 0 clamp(230px, 28.2%, 350px);
+  width: clamp(230px, 28.2%, 350px);
+  min-width: 230px;
+  text-align: left;
+  scroll-snap-align: start;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  transition: transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+  overflow: hidden;
+}
+
+.testimonial-poster {
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #090909;
+}
+
+.testimonial-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .7s var(--ease), opacity .35s;
+}
+
+.testimonial-card-info {
+  display: grid;
+  gap: .45rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+}
+
+.testimonial-card-info .meta {
+  font-size: .7rem;
+  letter-spacing: .12em;
+}
+
+.testimonial-card-title {
+  font: 1.45rem/1.12 var(--serif);
+  color: var(--text);
+}
+
+.testimonial-card-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .8rem;
+  transition: color .25s;
+}
+
+.testimonial-card:hover,
+.testimonial-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(232, 176, 74, .7);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .24);
+}
+
+.testimonial-card:hover .testimonial-poster img,
+.testimonial-card:focus-visible .testimonial-poster img {
+  transform: scale(1.035);
+}
+
+.testimonial-card:hover .testimonial-card-cta {
+  color: var(--accent);
+}
+
+.testimonial-card:active {
+  transform: scale(.985);
+}
+
+@media (max-width: 860px) {
+  .testimonial-card {
+    flex-basis: 36%;
+    width: 36%;
+  }
+}
+
+@media (max-width: 600px) {
+  .testimonials-heading {
+    align-items: center;
+    margin-bottom: 1.4rem;
+  }
+
+  .testimonials-heading h2 {
+    font-size: clamp(2.1rem, 9vw, 3rem);
+  }
+
+  .testimonial-controls {
+    gap: .4rem;
+  }
+
+  .testimonial-arrow {
+    width: 38px;
+    height: 38px;
+  }
+
+  .testimonial-viewport {
+    margin-right: -1.25rem;
+    padding-right: 1.25rem;
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  }
+
+  .testimonial-track {
+    gap: 1rem;
+  }
+
+  .testimonial-card {
+    flex-basis: 76vw;
+    width: 76vw;
+    min-width: 0;
+  }
+
+  .testimonial-card-info {
+    padding: .9rem 1rem 1rem;
+  }
+
+  .testimonial-card-title {
+    font-size: 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-viewport {
+    scroll-behavior: auto;
+  }
+}
