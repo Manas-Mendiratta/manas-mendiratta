@@ -19,7 +19,7 @@ export const SITE = {
 export const HERO_VIDEO = "assets/videos/hero-loop.mp4";
 
 export const CATEGORIES = [
-  "Short Films", "AI Generated",
+  "Short Films", "AI Generated", "Event Coverage",
   "Reels & Short-Form", "Documentaries", "Motion Graphics", "Phonk Edit", "Photography"
 ];
 
@@ -89,6 +89,19 @@ export const PROJECTS = [
     mediaType: "video",
     aspectRatio: "9:16",
     software: ["Google Flow", "Premiere Pro", "After Effects"]
+  },
+  {
+    title: "Vikas Kumbh AI Summit 2026",
+    category: "Event Coverage",
+    year: "2026",
+    description: "Coverage of Vikas Kumbh AI Summit at Pragati Maidan, exploring the evolving vision, applications, and future scope of artificial intelligence.",
+    details: "Accompanied Chef Ajay Chopra at Vikas Kumbh AI Summit, Pragati Maidan, capturing his experience at the event and creating a dedicated event film around the conversations on the vision and future scope of artificial intelligence.",
+    role: "Cinematography, Event Coverage & Video Editing",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1798554184/Chef_Ajay_Chopra_Vikas_Kumbh_captioned_1.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1798554357/Award_Recieving.jpg",
+    mediaType: "video",
+    aspectRatio: "16:9",
+    software: ["Premiere Pro"]
   },
   {
     title: "Motion Graphic Podcast Trailer",
@@ -513,4 +526,21 @@ export const PROJECTS = [
     aspectRatio: "3:4",
     software: ["Photoshop"]
   },
+];
+
+
+export const TESTIMONIALS = [
+  {
+    title: "A Word from Chef Ajay Chopra",
+    category: "Video Testimonial",
+    year: "2026",
+    description: "A recommendation from Chef Ajay Chopra.",
+    details: "A recommendation from Chef Ajay Chopra.",
+    role: "Client Testimonial",
+    videoUrl: "https://res.cloudinary.com/v8cdtyxp/video/upload/v1798554335/Chef_Ajay_Chopra_Testimonial.mp4",
+    thumbnail: "https://res.cloudinary.com/v8cdtyxp/image/upload/v1798554641/iZi_5cj__O3OuleRPMNYp4_F1LpxqYIRvfGisujznEl3XZ93mowcnhkAQdj6QYuOxaFYdGHurB2weaFyIqmyjuMy6fv1-3a6Wk681m-D8VrLveq60D4Fa2j5hvud_Sx0JrIu_X3Zz53cJSMml-Cs02u-8CXcaALCvN7BjrtsMJmsmzX7BpQdd4f2yl_ShD4u.jpg",
+    mediaType: "video",
+    aspectRatio: "9:16",
+    software: []
+  }
 ];
