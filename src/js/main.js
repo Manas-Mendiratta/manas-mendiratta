@@ -1,7 +1,7 @@
 /* =====================================================================
    main.js
    ===================================================================== */
-import { SITE, HERO_VIDEO, CATEGORIES, PROJECTS, SOFTWARE, PLANS, TERMS } from "./projects.js";
+import { SITE, HERO_VIDEO, CATEGORIES, PROJECTS, TESTIMONIALS, SOFTWARE, PLANS, TERMS } from "./projects.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -29,6 +29,7 @@ const ICON_MUTE = `
 </svg>`;
 
 let currentProjectIndex = 0;
+let activeModalType = "project";
 let activeCat = "All";
 let lastFocus;
 
@@ -381,6 +382,40 @@ function renderGrid() {
   $("#empty").hidden = list.length > 0;
 }
 
+function renderTestimonials() {
+  const track = $("#testimonialTrack");
+  if (!track) return;
+  track.innerHTML = (TESTIMONIALS || []).map((item, i) => `
+    <button class="testimonial-card" type="button" data-testimonial-i="${i}" aria-label="Play ${esc(item.title)}">
+      <span class="testimonial-poster">${mediaImg(item.thumbnail, item.title + " thumbnail")}</span>
+      <span class="testimonial-card-info">
+        <span class="meta">VIDEO TESTIMONIAL</span>
+        <span class="testimonial-card-title">${esc(item.title)}</span>
+        <span class="testimonial-card-cta">Watch testimonial <span aria-hidden="true">↗</span></span>
+      </span>
+    </button>
+  `).join("");
+
+  const viewport = $("#testimonialViewport");
+  const previous = $("#testimonialPrev");
+  const next = $("#testimonialNext");
+  if (viewport && previous && next) {
+    const scrollAmount = () => {
+      const card = $(".testimonial-card", track);
+      return card ? card.getBoundingClientRect().width + 24 : viewport.clientWidth * .8;
+    };
+    previous.onclick = () => viewport.scrollBy({ left: -scrollAmount(), behavior: "smooth" });
+    next.onclick = () => viewport.scrollBy({ left: scrollAmount(), behavior: "smooth" });
+    const updateArrows = () => {
+      const max = viewport.scrollWidth - viewport.clientWidth;
+      previous.disabled = viewport.scrollLeft <= 2;
+      next.disabled = viewport.scrollLeft >= max - 2;
+    };
+    viewport.addEventListener("scroll", updateArrows, { passive: true });
+    requestAnimationFrame(updateArrows);
+  }
+}
+
 function renderFilters() {
   const f = $("#filters");
   f.innerHTML = ["All", ...CATEGORIES].map(c => `<button type="button" aria-pressed="${c === activeCat}">${esc(c)}</button>`).join("");
@@ -397,6 +432,7 @@ function openModal(i) {
   const p = PROJECTS[i];
   if (!p) return;
   currentProjectIndex = i;
+  activeModalType = "project";
   lastFocus = document.activeElement;
 
   buildMedia($("#mPlayer"), p);
@@ -406,6 +442,22 @@ function openModal(i) {
   $("#mRole").textContent = p.role ? "Role: " + p.role : "";
   $("#mTools").innerHTML = (p.software || []).map(t => `<li>${esc(t)}</li>`).join("");
 
+  $("#modal").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("#mClose").focus();
+}
+
+function openTestimonial(i) {
+  const item = TESTIMONIALS && TESTIMONIALS[i];
+  if (!item) return;
+  activeModalType = "testimonial";
+  lastFocus = document.activeElement;
+  buildMedia($("#mPlayer"), item);
+  $("#mMeta").textContent = item.category + (item.year ? ", " + item.year : "");
+  $("#mTitle").textContent = item.title;
+  $("#mDetails").textContent = item.details || item.description || "";
+  $("#mRole").textContent = item.role ? "Role: " + item.role : "";
+  $("#mTools").innerHTML = (item.software || []).map(t => `<li>${esc(t)}</li>`).join("");
   $("#modal").hidden = false;
   document.body.style.overflow = "hidden";
   $("#mClose").focus();
@@ -630,6 +682,13 @@ function initUI() {
     const c = e.target.closest(".card");
     if (c) openModal(+c.dataset.i);
   };
+  const testimonialTrack = $("#testimonialTrack");
+  if (testimonialTrack) {
+    testimonialTrack.onclick = e => {
+      const card = e.target.closest("[data-testimonial-i]");
+      if (card) openTestimonial(+card.dataset.testimonialI);
+    };
+  }
   $("#mClose").onclick = closeModal;
   $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
 
@@ -639,8 +698,8 @@ function initUI() {
       if (document.fullscreenElement) return;
       closeModal();
     }
-    if (e.key === "ArrowLeft") navigateProject(-1);
-    if (e.key === "ArrowRight") navigateProject(1);
+    if (activeModalType === "project" && e.key === "ArrowLeft") navigateProject(-1);
+    if (activeModalType === "project" && e.key === "ArrowRight") navigateProject(1);
     if (e.key.toLowerCase() === "f") {
       const player = $("#mPlayer");
       if (player) toggleFullscreen(player);
@@ -720,6 +779,7 @@ function initForm() {
 renderSite();
 renderFilters();
 renderGrid();
+renderTestimonials();
 initHero();
 initQuotePopup();
 initUI();
