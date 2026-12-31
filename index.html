@@ -513,28 +513,72 @@
       seen.observe(rule);
     });
 
-    // Deep thud, only if the visitor turns sound on
-    let audio, soundOn = false;
-    const thud = () => {
-      if (!soundOn) return;
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-      o.frequency.setValueAtTime(130, t);
-      o.frequency.exponentialRampToValueAtTime(35, t + .35);
-      g.gain.setValueAtTime(.35, t);
-      g.gain.exponentialRampToValueAtTime(.001, t + .4);
-      o.connect(g).connect(audio.destination);
-      o.start(t);
-      o.stop(t + .4);
+    // Original dark choir and menu sounds, made in the browser (no audio files)
+    let ac, master, fx, voices = [], soundOn = false, step = 0;
+    const chords = [[73.4, 110, 146.8, 174.6], [58.3, 116.5, 146.8, 174.6], [49, 98, 146.8, 233.1], [55, 110, 138.6, 164.8]];
+    const gainNode = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
+    const osc = (type, f, to) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(); return o; };
+    const build = () => {
+      ac = new AudioContext();
+      master = gainNode(0, ac.destination);
+      fx = gainNode(.6, ac.destination);
+      // cathedral echo
+      const echo = ac.createDelay(1), back = ac.createGain(), dark = ac.createBiquadFilter();
+      echo.delayTime.value = .43; back.gain.value = .55; dark.frequency.value = 1400;
+      echo.connect(dark).connect(back).connect(echo);
+      back.connect(master);
+      // two vowel filters turn buzzing tones into "ah / oh" voices
+      const mouth = [420, 800].map(f => {
+        const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5;
+        b.connect(master); b.connect(echo); return b;
+      });
+      voices = chords[0].flatMap(f => [-9, 8].map(cents => {
+        const g = ac.createGain(); g.gain.value = .11; mouth.forEach(m => g.connect(m));
+        const o = osc('sawtooth', f, g); o.detune.value = cents;
+        const lfo = ac.createOscillator(), depth = ac.createGain();
+        lfo.frequency.value = 4 + Math.random() * 1.5; depth.gain.value = 6;
+        lfo.connect(depth).connect(o.detune); lfo.start();
+        return o;
+      }));
+      setInterval(() => {
+        if (!soundOn) return;
+        const chord = chords[++step % chords.length];
+        voices.forEach((o, i) => o.frequency.setTargetAtTime(chord[i >> 1], ac.currentTime, 1.2));
+      }, 8000);
+      // hush the choir while one of your videos is playing
+      setInterval(() => {
+        const modal = document.getElementById('modal');
+        const busy = (modal && !modal.hidden) || [...document.querySelectorAll('video')].some(v => !v.paused && !v.muted);
+        master.gain.setTargetAtTime(soundOn && !busy ? .5 : 0, ac.currentTime, busy ? .1 : 1.5);
+      }, 250);
     };
-    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound', textContent: 'SOUND OFF' });
+    const blip = (from, to, length, volume, type = 'sine') => {
+      if (!soundOn) return;
+      const t = ac.currentTime, g = gainNode(volume, fx), o = ac.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.exponentialRampToValueAtTime(to, t + length);
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + length);
+      o.connect(g); o.start(t); o.stop(t + length);
+    };
+    const thud = () => { blip(140, 32, .5, .8); blip(900, 180, .09, .18, 'square'); };
+    let last;
+    addEventListener('pointerover', e => {
+      const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
+      if (hit && hit !== last) { blip(520, 210, .12, .16, 'triangle'); blip(95, 60, .16, .3); }
+      last = hit;
+    });
+    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound', textContent: '♫ SOUND OFF' });
     toggle.addEventListener('click', () => {
+      if (!ac) build();
       soundOn = !soundOn;
-      audio ||= new AudioContext();
-      audio.resume();
-      toggle.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+      ac.resume();
+      toggle.textContent = soundOn ? '♫ SOUND ON' : '♫ SOUND OFF';
       thud();
     });
     document.body.append(toggle);
+    document.addEventListener('visibilitychange', () => ac && (document.hidden ? ac.suspend() : ac.resume()));
 
     // Impact on click: shockwave and a short jolt
     addEventListener('click', e => {
@@ -557,16 +601,27 @@
       const size = () => { c.width = innerWidth; c.height = innerHeight; };
       size();
       addEventListener('resize', size);
-      const bits = Array.from({ length: innerWidth < 700 ? 18 : 45 }, () => ({
-        x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .4, v: Math.random() * .0012 + .0003, p: Math.random() * 6 }));
+      // heavy embers: slow rise, drag, and they resist the mouse
+      const bits = Array.from({ length: innerWidth < 700 ? 18 : 40 }, () => ({
+        x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2.2 + .8,
+        vx: 0, vy: 0, rise: Math.random() * .18 + .08, p: Math.random() * 6 }));
+      let mx = -999, my = -999;
+      addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      let before = 0;
       const draw = t => {
+        const dt = Math.min((t - before) / 16.7, 3); before = t;
         x.clearRect(0, 0, c.width, c.height);
         x.fillStyle = ember;
         bits.forEach(b => {
-          b.y = b.y < 0 ? 1 : b.y - b.v;
-          x.globalAlpha = b.y * .7;
+          const dx = b.x - mx, dy = b.y - my, d = Math.hypot(dx, dy) || 1;
+          if (d < 130) { const push = (1 - d / 130) * .12 * dt; b.vx += dx / d * push; b.vy += dy / d * push; }
+          b.vx += (Math.sin(t / 2600 + b.p) * .12 - b.vx) * .02 * dt;
+          b.vy += (-b.rise - b.vy) * .02 * dt;
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.y < -5) { b.y = c.height + 5; b.x = Math.random() * c.width; }
+          x.globalAlpha = Math.max(0, Math.min(b.y / c.height, 1)) * .75;
           x.beginPath();
-          x.arc(b.x * c.width + Math.sin(t / 900 + b.p) * 14, b.y * c.height, b.r, 0, 7);
+          x.arc(b.x, b.y, b.r, 0, 7);
           x.fill();
         });
         requestAnimationFrame(draw);
