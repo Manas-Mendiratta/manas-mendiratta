@@ -45,10 +45,12 @@
   </style>
   <!-- Experiments: hover spotlight -->
   <style>
-    #grid>*{transition:opacity .3s,translate .3s}
+    /* ease in and out; the short wait stops flashing in the gaps between cards */
+    #grid>*{transition:opacity .35s ease-in-out .15s,translate .35s ease-in-out,transform .35s ease-in-out!important}
+    #grid:has(>:hover)>*{transition-delay:0s!important}
     @media (hover:hover){
-      #grid:has(>:hover)>:not(:hover){opacity:.45}
-      #grid>:hover{translate:0 -6px}
+      #grid:has(>:hover)>:not(:hover){opacity:.5}
+      #grid>:hover{translate:0 -4px}
     }
   </style>
 </head>
