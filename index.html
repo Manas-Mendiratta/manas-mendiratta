@@ -24,9 +24,6 @@
   <style>
     #grid{--g:10px;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:var(--g);columns:auto}
     #grid>*{box-sizing:border-box;min-width:0;margin:0!important;flex:0 0 auto}
-    #grid>[data-o] :is(img,video,iframe){display:block;width:100%!important;height:auto!important;object-fit:cover}
-    #grid>[data-o="l"] :is(img,video,iframe){aspect-ratio:16/9!important}
-    #grid>[data-o="v"] :is(img,video,iframe){aspect-ratio:9/16!important}
     #grid>[data-o="l"]{width:100%!important}
     #grid>[data-o="v"]{width:calc((100% - var(--g))/2 - .5px)!important}
     @media (min-width:900px){
@@ -44,7 +41,6 @@
       .cta-row .btn{width:100%;min-height:48px;box-sizing:border-box;text-align:center}
       .quote-form .two{grid-template-columns:1fr!important}
       .quote-form :is(input,select,textarea){font-size:16px!important}
-      .m-ticker{padding:12px 0}
     }
   </style>
 </head>
@@ -257,12 +253,6 @@
   css.textContent = `
   .m-bar{position:fixed;top:0;left:0;height:3px;width:100%;background:currentColor;
     transform-origin:left;transform:scaleX(0);z-index:9999;pointer-events:none}
-  .m-ticker{overflow:hidden;white-space:nowrap;padding:18px 0;
-    border-block:1px solid color-mix(in srgb,currentColor 25%,transparent)}
-  .m-track{display:inline-flex;animation:m-run 28s linear infinite}
-  .m-track span{padding:0 28px;font-size:clamp(1.1rem,3vw,2rem)}
-  .m-ticker:hover .m-track{animation-play-state:paused}
-  @keyframes m-run{to{transform:translateX(-50%)}}
   .m-letter{display:inline-block;white-space:pre}
   a[aria-current="true"]{text-decoration:underline;text-underline-offset:6px}`;
   document.head.append(css);
@@ -297,18 +287,6 @@
       });
       h1.append(group);
     });
-  }
-
-  // 3. Moving ticker under the first screen
-  const hero = document.querySelector('#home') || h1?.closest('section, header');
-  if (hero) {
-    const words = ['Video editing', 'Cinematography', 'Colour grading', 'Brand films', 'Reels', 'Podcasts', 'Motion graphics'];
-    const set = words.map(w => `<span>${w}</span><span>✦</span>`).join('');
-    const ticker = document.createElement('div');
-    ticker.className = 'm-ticker';
-    ticker.setAttribute('aria-hidden', 'true');
-    ticker.innerHTML = `<div class="m-track">${set}${set}</div>`;
-    hero.after(ticker);
   }
 
   // 4. Headings wipe in, images and text slide up
@@ -376,20 +354,34 @@
 })();
   </script>
   <script type="module">
+    import { PROJECTS } from './src/js/projects.js';
     const grid = document.getElementById('grid');
-    const wide = matchMedia('(min-width:900px)');
-    const orient = card => {
-      const tagged = [card, ...card.querySelectorAll('*')]
-        .map(e => `${e.className} ${e.dataset?.layout || ''} ${e.dataset?.orientation || ''}`).join(' ');
-      if (/vertical|portrait|reel/i.test(tagged)) return 'v';
-      if (/landscape|horizontal/i.test(tagged)) return 'l';
-      const box = card.querySelector('video, iframe, img') || card;
-      const r = box.getBoundingClientRect();
-      return r.height > r.width ? 'v' : 'l';
+    const byTitle = [...PROJECTS].sort((a, b) => b.title.length - a.title.length);
+    const set = (el, styles) => Object.entries(styles).forEach(([k, v]) => el.style.setProperty(k, v, 'important'));
+    // Shape each thumbnail box to the ratio in projects.js
+    const fit = (card, ratio) => {
+      const media = card.querySelector('img, video, iframe');
+      if (!media) return;
+      const hasText = el => el.querySelector('h2, h3, h4, p');
+      let box = media.parentElement;
+      if (box === card || hasText(box)) {
+        set(media, { width: '100%', height: 'auto', 'aspect-ratio': ratio, 'object-fit': 'cover' });
+        return;
+      }
+      box.querySelectorAll('img, video, iframe').forEach(m => set(m, { position: 'absolute', inset: '0', width: '100%', height: '100%', 'object-fit': 'cover' }));
+      set(box, { position: 'relative', width: '100%', height: 'auto', 'min-height': '0', 'max-height': 'none', padding: '0', 'aspect-ratio': ratio });
+      for (let el = box.parentElement; el && el !== card && !hasText(el); el = el.parentElement)
+        set(el, { height: 'auto', 'max-height': 'none', 'aspect-ratio': 'auto', padding: '0' });
     };
+    const wide = matchMedia('(min-width:900px)');
     const arrange = () => {
       const cards = [...grid.children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none');
-      cards.forEach(c => c.dataset.o ||= orient(c));
+      cards.forEach(c => {
+        const project = byTitle.find(p => c.textContent.includes(p.title.trim()));
+        const [w, ht] = (project?.aspectRatio || '16:9').split(':').map(Number);
+        c.dataset.o = ht > w ? 'v' : 'l';
+        fit(c, `${w} / ${ht}`);
+      });
       const L = cards.filter(c => c.dataset.o === 'l'), V = cards.filter(c => c.dataset.o === 'v');
       let n = 0;
       const put = (c, s) => { c.dataset.s = s; c.style.order = n++; };
