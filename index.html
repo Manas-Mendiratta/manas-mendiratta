@@ -43,15 +43,21 @@
       .quote-form :is(input,select,textarea){font-size:16px!important}
     }
   </style>
-  <!-- Experiments: hover spotlight -->
+  <!-- Spotlight, tilt and extras -->
   <style>
-    /* ease in and out; the short wait stops flashing in the gaps between cards */
-    #grid>*{transition:opacity .35s ease-in-out .15s,translate .35s ease-in-out,transform .35s ease-in-out!important}
-    #grid:has(>:hover)>*{transition-delay:0s!important}
-    @media (hover:hover){
-      #grid:has(>:hover)>:not(:hover){opacity:.5}
-      #grid>:hover{translate:0 -4px}
-    }
+    #grid>*,#testimonialTrack>*{position:relative;transition:transform .35s ease-out,filter .5s ease-in-out!important}
+    #grid[data-spot]>:not([data-lit]){filter:brightness(.45) saturate(.6)}
+    #grid>*::after{content:"";position:absolute;inset:-6px;pointer-events:none;opacity:0;transform:scale(1.04);
+      transition:opacity .4s ease-in-out,transform .4s ease-in-out;
+      --c:linear-gradient(currentColor,currentColor);
+      background:var(--c) 0 0/18px 2px,var(--c) 0 0/2px 18px,var(--c) 100% 0/18px 2px,var(--c) 100% 0/2px 18px,
+        var(--c) 0 100%/18px 2px,var(--c) 0 100%/2px 18px,var(--c) 100% 100%/18px 2px,var(--c) 100% 100%/2px 18px;
+      background-repeat:no-repeat}
+    #grid>[data-lit]::after{opacity:1;transform:none}
+    @media (hover:none){#grid>:active{transform:scale(.97)}}
+    .m-head{position:fixed;left:14px;bottom:12px;z-index:50;font:600 12px/1 monospace;color:#fff;mix-blend-mode:difference;pointer-events:none}
+    @media (max-width:899px){.m-head{display:none}}
+    .m-surprise{margin:0 0 20px}
   </style>
 </head>
 
@@ -421,6 +427,58 @@
     new MutationObserver(later).observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
     wide.addEventListener('change', arrange);
     later();
+  </script>
+  <script type="module">
+    const grid = document.getElementById('grid');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Tilt + spotlight: the light only moves when you reach another card, so gaps never flash
+    const hoverFx = (row, spot) => {
+      if (!row || !mouse) return;
+      let card;
+      const reset = () => {
+        if (!card) return;
+        card.style.removeProperty('transform');
+        delete card.dataset.lit;
+        card = null;
+      };
+      row.addEventListener('pointermove', e => {
+        const next = [...row.children].find(c => c.contains(e.target));
+        if (!next) { if (card) card.style.removeProperty('transform'); return; }
+        if (next !== card) { reset(); card = next; if (spot) { card.dataset.lit = ''; row.dataset.spot = ''; } }
+        if (calm) return;
+        const r = card.getBoundingClientRect();
+        const max = Math.min(7, 2200 / r.width);
+        const x = (e.clientX - r.left) / r.width - .5;
+        const y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`;
+      });
+      row.addEventListener('pointerleave', () => { reset(); delete row.dataset.spot; });
+    };
+    hoverFx(grid, true);
+    hoverFx(document.getElementById('testimonialTrack'), false);
+
+    // Surprise me: opens a random piece
+    const surprise = Object.assign(document.createElement('button'), { type: 'button', className: 'btn m-surprise', textContent: '🎬 Surprise me' });
+    surprise.addEventListener('click', () => {
+      const cards = [...grid.children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none');
+      const pick = cards[Math.floor(Math.random() * cards.length)];
+      (pick?.querySelector('img') || pick)?.click();
+    });
+    grid.before(surprise);
+
+    // Scrolling runs a timecode, like a playhead
+    const head = Object.assign(document.createElement('div'), { className: 'm-head' });
+    head.setAttribute('aria-hidden', 'true');
+    document.body.append(head);
+    const two = n => String(n).padStart(2, '0');
+    const tick = () => {
+      const f = Math.round(scrollY / 4);
+      head.textContent = `▶ ${two(Math.floor(f / 1440))}:${two(Math.floor(f / 24) % 60)}:${two(f % 24)}`;
+    };
+    addEventListener('scroll', tick, { passive: true });
+    tick();
   </script>
 </body>
 
