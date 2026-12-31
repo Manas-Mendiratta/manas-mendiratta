@@ -20,6 +20,33 @@
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="./src/css/style.css">
+  <!-- Phone and desktop layout -->
+  <style>
+    #grid{--g:10px;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:var(--g);columns:auto}
+    #grid>*{box-sizing:border-box;min-width:0;margin:0!important;flex:0 0 auto}
+    #grid>[data-o] :is(img,video,iframe){display:block;width:100%!important;height:auto!important;object-fit:cover}
+    #grid>[data-o="l"] :is(img,video,iframe){aspect-ratio:16/9!important}
+    #grid>[data-o="v"] :is(img,video,iframe){aspect-ratio:9/16!important}
+    #grid>[data-o="l"]{width:100%!important}
+    #grid>[data-o="v"]{width:calc((100% - var(--g))/2 - .5px)!important}
+    @media (min-width:900px){
+      #grid{--g:18px}
+      #grid>[data-s="side"]{width:calc((100% - 2*var(--g))/5.16 - .5px)!important}
+      #grid>[data-s="centre"]{width:calc((100% - 2*var(--g))*3.16/5.16 - .5px)!important}
+      #grid>[data-s="rest"][data-o="v"]{width:calc((100% - 3*var(--g))/4 - .5px)!important}
+      #grid>[data-s="rest"][data-o="l"]{width:calc((100% - var(--g))/2 - .5px)!important}
+    }
+    @media (max-width:600px){
+      html,body{overflow-x:clip}
+      .wrap{padding-inline:16px!important}
+      .hero h1{font-size:clamp(2.6rem,14vw,4rem)!important}
+      .cta-row{display:flex;flex-direction:column;gap:10px}
+      .cta-row .btn{width:100%;min-height:48px;box-sizing:border-box;text-align:center}
+      .quote-form .two{grid-template-columns:1fr!important}
+      .quote-form :is(input,select,textarea){font-size:16px!important}
+      .m-ticker{padding:12px 0}
+    }
+  </style>
 </head>
 
 <body>
@@ -347,6 +374,39 @@
   }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('#testimonials, #work, #about, #contact').forEach(s => spy.observe(s));
 })();
+  </script>
+  <script type="module">
+    const grid = document.getElementById('grid');
+    const wide = matchMedia('(min-width:900px)');
+    const orient = card => {
+      const tagged = [card, ...card.querySelectorAll('*')]
+        .map(e => `${e.className} ${e.dataset?.layout || ''} ${e.dataset?.orientation || ''}`).join(' ');
+      if (/vertical|portrait|reel/i.test(tagged)) return 'v';
+      if (/landscape|horizontal/i.test(tagged)) return 'l';
+      const box = card.querySelector('video, iframe, img') || card;
+      const r = box.getBoundingClientRect();
+      return r.height > r.width ? 'v' : 'l';
+    };
+    const arrange = () => {
+      const cards = [...grid.children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none');
+      cards.forEach(c => c.dataset.o ||= orient(c));
+      const L = cards.filter(c => c.dataset.o === 'l'), V = cards.filter(c => c.dataset.o === 'v');
+      let n = 0;
+      const put = (c, s) => { c.dataset.s = s; c.style.order = n++; };
+      const vFirst = cards[0]?.dataset.o === 'v';
+      while (L.length && V.length >= 2) {
+        const l = L.shift(), a = V.shift(), b = V.shift();
+        if (wide.matches) { put(a, 'side'); put(l, 'centre'); put(b, 'side'); }
+        else if (vFirst) { put(a, 'side'); put(b, 'side'); put(l, 'centre'); }
+        else { put(l, 'centre'); put(a, 'side'); put(b, 'side'); }
+      }
+      [...L, ...V].forEach(c => put(c, 'rest'));
+    };
+    let t;
+    const later = () => { clearTimeout(t); t = setTimeout(arrange, 60); };
+    new MutationObserver(later).observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    wide.addEventListener('change', arrange);
+    later();
   </script>
 </body>
 
