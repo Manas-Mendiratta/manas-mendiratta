@@ -59,6 +59,25 @@
     @media (max-width:899px){.m-head{display:none}}
     .m-surprise{margin:0 0 20px}
   </style>
+  <!-- Game-menu feel: delete this block and its script to remove -->
+  <style>
+    :root{--heavy:cubic-bezier(.16,1,.3,1)}
+    #grid>*,#testimonialTrack>*{transition:transform .5s var(--heavy),filter .6s ease-in-out!important}
+    #grid>[data-lit]{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ember,#e0ae4b) 55%,transparent))}
+    #grid>*::after{color:var(--ember,#e0ae4b)}
+    #navMenu>a,.btn,.filters button{position:relative;transition:letter-spacing .45s var(--heavy)}
+    #navMenu>a::before,.btn::before,.filters button::before{content:"◆";position:absolute;left:2px;top:50%;font-size:8px;
+      color:var(--ember,#e0ae4b);opacity:0;translate:-12px -50%;transition:opacity .3s,translate .45s var(--heavy)}
+    #navMenu>a:hover,.btn:hover,.filters button:hover{letter-spacing:.08em}
+    #navMenu>a:hover::before,.btn:hover::before,.filters button:hover::before{opacity:1;translate:0 -50%}
+    #navMenu>a:hover::before{translate:-12px -50%}
+    .m-rule{display:block;height:1px;margin:6px 0 24px;transform-origin:left;
+      background:linear-gradient(90deg,var(--ember,#e0ae4b),transparent);transform:scaleX(0);transition:transform 1.2s var(--heavy)}
+    .m-rule.on{transform:scaleX(1)}
+    .m-embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+    .m-ring{position:fixed;width:20px;height:20px;margin:-10px;border:2px solid var(--ember,#e0ae4b);rotate:45deg;pointer-events:none;z-index:9998}
+    .m-sound{position:fixed;right:14px;bottom:12px;z-index:60;background:#000a;color:#fff;border:1px solid #fff4;padding:8px 12px;font:600 12px monospace;cursor:pointer}
+  </style>
 </head>
 
 <body>
@@ -262,7 +281,7 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const ease = 'cubic-bezier(.2,.7,.1,1)';
+  const ease = 'cubic-bezier(.16,1,.3,1)';
   const skip = 'dialog,[role="dialog"],[class*="modal"],form';
 
   const css = document.createElement('style');
@@ -313,7 +332,7 @@
       const frames = el.tagName === 'H2'
         ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }]
         : [{ opacity: 0, translate: '0 40px' }, { opacity: 1, translate: '0 0' }];
-      el.animate(frames, { duration: 800, delay: n * 90, easing: ease, fill: 'backwards' });
+      el.animate(frames, { duration: 1100, delay: n * 120, easing: ease, fill: 'backwards' });
     });
   }, { threshold: 0.15 });
 
@@ -479,6 +498,81 @@
     };
     addEventListener('scroll', tick, { passive: true });
     tick();
+  </script>
+  <script type="module">
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const accent = getComputedStyle(document.querySelector('.btn-primary') || document.body).backgroundColor;
+    const ember = accent && accent !== 'rgba(0, 0, 0, 0)' ? accent : '#e0ae4b';
+    document.documentElement.style.setProperty('--ember', ember);
+
+    // A line forges itself under each section title
+    const seen = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)));
+    document.querySelectorAll('main section h2').forEach(title => {
+      const rule = Object.assign(document.createElement('span'), { className: 'm-rule' });
+      title.after(rule);
+      seen.observe(rule);
+    });
+
+    // Deep thud, only if the visitor turns sound on
+    let audio, soundOn = false;
+    const thud = () => {
+      if (!soundOn) return;
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.frequency.setValueAtTime(130, t);
+      o.frequency.exponentialRampToValueAtTime(35, t + .35);
+      g.gain.setValueAtTime(.35, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + .4);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + .4);
+    };
+    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound', textContent: 'SOUND OFF' });
+    toggle.addEventListener('click', () => {
+      soundOn = !soundOn;
+      audio ||= new AudioContext();
+      audio.resume();
+      toggle.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+      thud();
+    });
+    document.body.append(toggle);
+
+    // Impact on click: shockwave and a short jolt
+    addEventListener('click', e => {
+      const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
+      if (!hit || !e.clientX) return;
+      thud();
+      if (calm) return;
+      const ring = Object.assign(document.createElement('i'), { className: 'm-ring' });
+      ring.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`;
+      document.body.append(ring);
+      ring.animate([{ scale: .3, opacity: 1 }, { scale: 6, opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => ring.remove();
+      hit.animate([{ translate: '0 0' }, { translate: '-5px 2px' }, { translate: '4px -2px' }, { translate: '-2px 0' }, { translate: '0 0' }], 260);
+    }, true);
+
+    // Rising embers
+    if (!calm) {
+      const c = Object.assign(document.createElement('canvas'), { className: 'm-embers' });
+      document.body.append(c);
+      const x = c.getContext('2d');
+      const size = () => { c.width = innerWidth; c.height = innerHeight; };
+      size();
+      addEventListener('resize', size);
+      const bits = Array.from({ length: innerWidth < 700 ? 18 : 45 }, () => ({
+        x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .4, v: Math.random() * .0012 + .0003, p: Math.random() * 6 }));
+      const draw = t => {
+        x.clearRect(0, 0, c.width, c.height);
+        x.fillStyle = ember;
+        bits.forEach(b => {
+          b.y = b.y < 0 ? 1 : b.y - b.v;
+          x.globalAlpha = b.y * .7;
+          x.beginPath();
+          x.arc(b.x * c.width + Math.sin(t / 900 + b.p) * 14, b.y * c.height, b.r, 0, 7);
+          x.fill();
+        });
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    }
   </script>
 </body>
 
