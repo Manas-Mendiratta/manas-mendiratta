@@ -43,6 +43,14 @@
       .quote-form :is(input,select,textarea){font-size:16px!important}
     }
   </style>
+  <!-- Experiments: hover spotlight -->
+  <style>
+    #grid>*{transition:opacity .3s,translate .3s}
+    @media (hover:hover){
+      #grid:has(>:hover)>:not(:hover){opacity:.45}
+      #grid>:hover{translate:0 -6px}
+    }
+  </style>
 </head>
 
 <body>
@@ -301,21 +309,6 @@
     });
   }, { threshold: 0.15 });
 
-  // 5. 3D tilt on cards
-  const tilt = el => {
-    el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      el.style.transition = 'transform .1s';
-      el.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) scale(1.02)`;
-    });
-    el.addEventListener('pointerleave', () => {
-      el.style.transition = 'transform .5s';
-      el.style.transform = '';
-    });
-  };
-
   // 6. Magnetic buttons
   const magnet = el => {
     el.addEventListener('pointermove', e => {
@@ -335,9 +328,6 @@
       if (!el.closest(skip) && (/^H[23]$/.test(el.tagName) || !el.closest('.reveal'))) io.observe(el);
     });
     if (!fine) return;
-    document.querySelectorAll('#grid > *, #testimonialTrack > *').forEach(el => {
-      if (!seen.has(el)) { seen.add(el); tilt(el); }
-    });
     once('.btn, .testimonial-arrow', el => {
       if (!el.closest(skip)) magnet(el);
     });
@@ -374,6 +364,32 @@
         set(el, { height: 'auto', 'max-height': 'none', 'aspect-ratio': 'auto', padding: '0' });
     };
     const wide = matchMedia('(min-width:900px)');
+    // Experiment: silent preview while the mouse rests on a video
+    const hover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
+    const ready = new WeakSet();
+    const preview = (card, project) => {
+      if (!hover || ready.has(card) || !project.videoUrl?.endsWith('.mp4')) return;
+      ready.add(card);
+      let timer, video;
+      card.addEventListener('pointerenter', () => {
+        timer = setTimeout(() => {
+          const box = card.querySelector('img')?.parentElement;
+          if (!box || box === card || box.querySelector('video')) return;
+          video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true,
+            src: project.videoUrl.replace('/upload/', '/upload/q_auto,w_640/') });
+          video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .4s';
+          video.onplaying = e => (e.target.style.opacity = 1);
+          box.append(video);
+          video.play().catch(() => {});
+        }, 250);
+      });
+      card.addEventListener('pointerleave', () => {
+        clearTimeout(timer);
+        video?.remove();
+        video = null;
+      });
+    };
+
     const arrange = () => {
       const cards = [...grid.children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none');
       cards.forEach(c => {
@@ -381,6 +397,10 @@
         const [w, ht] = (project?.aspectRatio || '16:9').split(':').map(Number);
         c.dataset.o = ht > w ? 'v' : 'l';
         fit(c, `${w} / ${ht}`);
+        // keep heads in frame on this thumbnail
+        if (project?.title.startsWith('Vikas Kumbh'))
+          c.querySelector('img')?.style.setProperty('object-position', 'center top', 'important');
+        if (project) preview(c, project);
       });
       const L = cards.filter(c => c.dataset.o === 'l'), V = cards.filter(c => c.dataset.o === 'v');
       let n = 0;
