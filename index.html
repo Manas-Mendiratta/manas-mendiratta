@@ -520,60 +520,65 @@
       seen.observe(rule);
     });
 
-    // Your music, with hover and click sounds cut from the same track
+    // Very soft ember sound and gentle hover/click touches (no audio files)
     let soundOn = true;
     try { soundOn = localStorage.getItem('sound') !== 'off'; } catch {}
-    const music = new Audio('/theme.mp3');
-    music.loop = true;
-    music.preload = 'none';
-    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound' });
-    const label = () => (toggle.textContent = !soundOn ? '♫ SOUND OFF' : music.paused ? '♫ TAP FOR SOUND' : '♫ SOUND ON');
-    let ac, fx, step = 0;
-    // notes that sit well with the harmonium track (C D E G A)
+    let ac, fx, bed, white, step = 0;
     const scale = [523.25, 587.33, 659.25, 783.99, 880];
+    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound' });
+    const running = () => ac && ac.state === 'running';
+    const label = () => (toggle.textContent = !soundOn ? '♫ SOUND OFF' : running() ? '♫ SOUND ON' : '♫ TAP FOR SOUND');
+    const noise = (filter, freq, volume, length, to) => {
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+      s.buffer = white; f.type = filter; f.frequency.value = freq; g.gain.value = volume;
+      s.connect(f).connect(g).connect(to);
+      if (length) {
+        g.gain.setValueAtTime(volume, t);
+        g.gain.exponentialRampToValueAtTime(.001, t + length);
+        s.start(t, Math.random()); s.stop(t + length);
+      } else { s.loop = true; s.start(); }
+    };
+    const crackle = () => {
+      if (running() && soundOn) noise('bandpass', 1200 + Math.random() * 3000, .03 + Math.random() * .09, .015 + Math.random() * .04, bed);
+      setTimeout(crackle, 60 + Math.random() * 500);
+    };
     const build = () => {
       if (ac) return;
       ac = new AudioContext();
-      fx = ac.createGain();
-      fx.gain.value = .5;
-      fx.connect(ac.destination);
+      fx = ac.createGain(); fx.gain.value = .35; fx.connect(ac.destination);
+      bed = ac.createGain(); bed.gain.value = 0; bed.connect(ac.destination);
+      white = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = white.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      noise('lowpass', 260, .05, 0, bed); // low warmth of the fire
+      ac.onstatechange = label;
+      crackle();
     };
-    const note = (freq, length, volume, type = 'sine', attack = .008, bend = 1) => {
+    const note = (freq, length, volume) => {
       const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq * bend, t);
-      o.frequency.exponentialRampToValueAtTime(freq, t + .06);
+      o.frequency.value = freq;
       g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(volume, t + attack);
+      g.gain.linearRampToValueAtTime(volume, t + .01);
       g.gain.exponentialRampToValueAtTime(.001, t + length);
       o.connect(g).connect(fx);
-      o.start(t);
-      o.stop(t + length + .05);
+      o.start(t); o.stop(t + length + .05);
     };
     const ping = name => {
-      if (!soundOn || !ac || ac.state !== 'running') return;
-      if (name === 'hover') {
-        // a light santoor touch that wanders up and down the scale
-        const f = scale[[0, 1, 2, 3, 4, 3, 2, 1][step++ % 8]];
-        note(f, .5, .05);
-        note(f * 2, .25, .012);
-      } else {
-        // a soft tabla tap with a short harmonium breath
-        note(130.81, .35, .22, 'sine', .005, 1.6);
-        [261.63, 392, 523.25].forEach(f => note(f, .9, .022, 'triangle', .12));
-      }
+      if (!soundOn || !running()) return;
+      if (name === 'hover') note(scale[[0, 1, 2, 3, 4, 3, 2, 1][step++ % 8]], .4, .035);
+      else { note(130.81, .35, .18); noise('bandpass', 2200, .12, .08, fx); }
     };
     const thud = () => ping('click');
-    // pause the music while one of your videos is playing
-    const busy = () => {
-      const modal = document.getElementById('modal');
-      return (modal && !modal.hidden) || [...document.querySelectorAll('video')].some(v => !v.paused && !v.muted);
-    };
+    // quiet the fire while one of your videos is playing
     const sync = () => {
-      if (!soundOn || document.hidden || busy()) music.pause();
-      else if (music.paused) music.play().catch(() => {});
+      if (running()) {
+        const modal = document.getElementById('modal');
+        const busy = (modal && !modal.hidden) || [...document.querySelectorAll('video')].some(v => !v.paused && !v.muted);
+        bed.gain.setTargetAtTime(soundOn && !busy && !document.hidden ? .35 : 0, ac.currentTime, .4);
+      }
       label();
     };
+    const start = () => { build(); ac.resume().then(sync); };
     let last;
     addEventListener('pointerover', e => {
       const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
@@ -581,25 +586,16 @@
       last = hit;
     });
     toggle.addEventListener('click', () => {
-      // if the browser blocked autoplay, the first press starts the music
-      soundOn = soundOn && music.paused && !busy() ? true : !soundOn;
+      soundOn = soundOn && !running() ? true : !soundOn;
       try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch {}
-      build();
-      ac.resume();
-      sync();
+      start();
     });
     document.body.append(toggle);
-    const unlock = e => {
-      if (!soundOn || e.target === toggle) return;
-      build();
-      ac.resume();
-      sync();
-    };
+    const unlock = e => { if (soundOn && e.target !== toggle) start(); };
     ['pointerdown', 'pointerup', 'keydown'].forEach(n => addEventListener(n, unlock, true));
-    music.addEventListener('playing', label);
-    document.addEventListener('visibilitychange', sync);
     setInterval(sync, 500);
-    sync(); // try to play the moment the site opens
+    if (soundOn) start(); // try as soon as the site opens
+    label();
 
     // Impact on click: shockwave and a short jolt
     addEventListener('click', e => {
