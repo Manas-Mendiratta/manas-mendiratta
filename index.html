@@ -513,71 +513,87 @@
       seen.observe(rule);
     });
 
-    // Original dark choir and menu sounds, made in the browser (no audio files)
-    let ac, master, fx, voices = [], soundOn = false, step = 0;
-    const chords = [[73.4, 110, 146.8, 174.6], [58.3, 116.5, 146.8, 174.6], [49, 98, 146.8, 233.1], [55, 110, 138.6, 164.8]];
+    // Original soft hummed lullaby and metallic menu sounds (no audio files)
+    let ac, master, fx, echo, next = 0;
+    let soundOn = true;
+    try { soundOn = localStorage.getItem('sound') !== 'off'; } catch {}
     const gainNode = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
-    const osc = (type, f, to) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); o.start(); return o; };
+    // [frequency, seconds]; 0 is a breath
+    const song = [[293.7,1.6],[349.2,1],[392,2.2],[349.2,1],[329.6,1],[293.7,2.4],[0,1.2],
+      [293.7,1.2],[440,1.8],[392,1],[349.2,1.2],[392,2.6],[0,1.4],
+      [349.2,1.2],[329.6,1],[261.6,1.6],[293.7,3.2],[0,3]];
+    const hum = (f, len) => {
+      const t = ac.currentTime, out = ac.createGain(), soft = ac.createBiquadFilter(), lfo = ac.createOscillator(), depth = ac.createGain();
+      soft.frequency.value = 900;
+      out.gain.setValueAtTime(0, t);
+      out.gain.linearRampToValueAtTime(.5, t + Math.min(.6, len / 2));
+      out.gain.linearRampToValueAtTime(0, t + len + .5);
+      out.connect(soft); soft.connect(master); soft.connect(echo);
+      lfo.frequency.value = 4.6; depth.gain.value = 9; lfo.connect(depth);
+      [['sine', 1, .8], ['triangle', 1, .25], ['sine', 2, .08]].forEach(([type, mult, vol]) => {
+        const o = ac.createOscillator();
+        o.type = type; o.frequency.value = f * mult; depth.connect(o.detune);
+        o.connect(gainNode(vol, out)); o.start(t); o.stop(t + len + .6);
+      });
+      lfo.start(t); lfo.stop(t + len + .6);
+    };
+    const sing = () => {
+      const [f, len] = song[next++ % song.length];
+      if (f && soundOn && ac.state === 'running') hum(f, len);
+      setTimeout(sing, len * 1000);
+    };
     const build = () => {
       ac = new AudioContext();
       master = gainNode(0, ac.destination);
       fx = gainNode(.6, ac.destination);
-      // cathedral echo
-      const echo = ac.createDelay(1), back = ac.createGain(), dark = ac.createBiquadFilter();
-      echo.delayTime.value = .43; back.gain.value = .55; dark.frequency.value = 1400;
-      echo.connect(dark).connect(back).connect(echo);
-      back.connect(master);
-      // two vowel filters turn buzzing tones into "ah / oh" voices
-      const mouth = [420, 800].map(f => {
-        const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5;
-        b.connect(master); b.connect(echo); return b;
-      });
-      voices = chords[0].flatMap(f => [-9, 8].map(cents => {
-        const g = ac.createGain(); g.gain.value = .11; mouth.forEach(m => g.connect(m));
-        const o = osc('sawtooth', f, g); o.detune.value = cents;
-        const lfo = ac.createOscillator(), depth = ac.createGain();
-        lfo.frequency.value = 4 + Math.random() * 1.5; depth.gain.value = 6;
-        lfo.connect(depth).connect(o.detune); lfo.start();
-        return o;
-      }));
-      setInterval(() => {
-        if (!soundOn) return;
-        const chord = chords[++step % chords.length];
-        voices.forEach((o, i) => o.frequency.setTargetAtTime(chord[i >> 1], ac.currentTime, 1.2));
-      }, 8000);
-      // hush the choir while one of your videos is playing
+      echo = ac.createDelay(1);
+      echo.delayTime.value = .5;
+      const back = gainNode(.4, master);
+      echo.connect(back); back.connect(echo);
+      // hush the song while one of your videos is playing
       setInterval(() => {
         const modal = document.getElementById('modal');
         const busy = (modal && !modal.hidden) || [...document.querySelectorAll('video')].some(v => !v.paused && !v.muted);
-        master.gain.setTargetAtTime(soundOn && !busy ? .5 : 0, ac.currentTime, busy ? .1 : 1.5);
+        master.gain.setTargetAtTime(soundOn && !busy ? .22 : 0, ac.currentTime, busy ? .1 : 1.2);
       }, 250);
+      sing();
     };
-    const blip = (from, to, length, volume, type = 'sine') => {
-      if (!soundOn) return;
-      const t = ac.currentTime, g = gainNode(volume, fx), o = ac.createOscillator();
-      o.type = type;
-      o.frequency.setValueAtTime(from, t);
-      o.frequency.exponentialRampToValueAtTime(to, t + length);
-      g.gain.setValueAtTime(volume, t);
-      g.gain.exponentialRampToValueAtTime(.001, t + length);
-      o.connect(g); o.start(t); o.stop(t + length);
+    // a struck-metal ping: several uneven overtones
+    const metal = (base, length, volume) => {
+      if (!soundOn || !ac || ac.state !== 'running') return;
+      const t = ac.currentTime;
+      [1, 2.76, 5.4, 8.93].forEach((m, i) => {
+        const o = ac.createOscillator(), g = gainNode(volume / (i + 1), fx);
+        o.frequency.value = base * m;
+        g.gain.setValueAtTime(volume / (i + 1), t);
+        g.gain.exponentialRampToValueAtTime(.001, t + length / (1 + i * .5));
+        o.connect(g); o.start(t); o.stop(t + length);
+      });
     };
-    const thud = () => { blip(140, 32, .5, .8); blip(900, 180, .09, .18, 'square'); };
+    const thud = () => { metal(110, .7, .45); metal(620, .25, .12); };
     let last;
     addEventListener('pointerover', e => {
       const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
-      if (hit && hit !== last) { blip(520, 210, .12, .16, 'triangle'); blip(95, 60, .16, .3); }
+      if (hit && hit !== last) metal(880, .22, .07);
       last = hit;
     });
-    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound', textContent: '♫ SOUND OFF' });
+    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound' });
+    const label = () => (toggle.textContent = soundOn ? '♫ SOUND ON' : '♫ SOUND OFF');
+    label();
     toggle.addEventListener('click', () => {
-      if (!ac) build();
       soundOn = !soundOn;
-      ac.resume();
-      toggle.textContent = soundOn ? '♫ SOUND ON' : '♫ SOUND OFF';
-      thud();
+      try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch {}
+      if (soundOn) { if (!ac) build(); ac.resume(); }
+      label();
     });
     document.body.append(toggle);
+    // browsers only allow sound after a first click, tap or key press
+    const unlock = e => {
+      if (!soundOn || e.target === toggle) return;
+      if (!ac) build();
+      ac.resume();
+    };
+    ['pointerdown', 'pointerup', 'keydown'].forEach(n => addEventListener(n, unlock, true));
     document.addEventListener('visibilitychange', () => ac && (document.hidden ? ac.suspend() : ac.resume()));
 
     // Impact on click: shockwave and a short jolt
