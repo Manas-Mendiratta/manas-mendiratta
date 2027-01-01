@@ -521,6 +521,648 @@
     music.preload = 'auto';
     const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound' });
     const label = () => (toggle.textContent = !soundOn ? '♫ SOUND OFF' : music.paused ? '♫ TAP FOR SOUND' : '♫ SOUND ON');
+    let ac, fx, step = 0;
+    // notes that sit well with the harmonium track (C D E G A)
+    const scale = [523.25, 587.33, 659.25, 783.99, 880];
+    const build = () => {
+      if (ac) return;
+      ac = new AudioContext();
+      fx = ac.createGain();
+      fx.gain.value = .5;
+      fx.connect(ac.destination);
+    };
+    const note = (freq, length, volume, type = 'sine', attack = .008, bend = 1) => {
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq * bend, t);
+      o.frequency.exponentialRampToValueAtTime(freq, t + .06);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(volume, t + attack);
+      g.gain.exponentialRampToValueAtTime(.001, t + length);
+      o.connect(g).connect(fx);
+      o.start(t);
+      o.stop(t + length + .05);
+    };
+    const ping = name => {
+      if (!soundOn || !ac || ac.state !== 'running') return;
+      if (name === 'hover') {
+        // a light santoor touch that wanders up and down the scale
+        const f = scale[[0, 1, 2, 3, 4, 3, 2, 1][step++ % 8]];
+        note(f, .5, .05);
+        note(f * 2, .25, .012);
+      } else {
+        // a soft tabla tap with a short harmonium breath
+        note(130.81, .35, .22, 'sine', .005, 1.6);
+        [261.63, 392, 523.25].forEach(f => note(f, .9, .022, 'triangle', .12));
+      }
+    };
+    const thud = () => ping('click');
+    // pause the music while one of your videos is playing
+    const busy = () => {
+      const modal = document.getElementById('modal');
+      return (modal && !modal.hidden) || [...document.querySelectorAll('video')].some(v => !v.paused && !v.muted);
+    };
+    const sync = () => {
+      if (!soundOn || document.hidden || busy()) music.pause();
+      else if (music.paused) music.play().catch(() => {});
+      label();
+    };
+    let last;
+    addEventListener('pointerover', e => {
+      const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
+      if (hit && hit !== last) ping('hover');
+      last = hit;
+    });
+    toggle.addEventListener('click', () => {
+      // if the browser blocked autoplay, the first press starts the music
+      soundOn = soundOn && music.paused && !busy() ? true : !soundOn;
+      try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch {}
+      build();
+      ac.resume();
+      sync();
+    });
+    document.body.append(toggle);
+    const unlock = e => {
+      if (!soundOn || e.target === toggle) return;
+      build();
+      ac.resume();
+      sync();
+    };
+    ['pointerdown', 'pointerup', 'keydown'].forEach(n => addEventListener(n, unlock, true));
+    music.addEventListener('playing', label);
+    document.addEventListener('visibilitychange', sync);
+    setInterval(sync, 500);
+    sync(); // try to play the moment the site opens
+
+    // Impact on click: shockwave and a short jolt
+    addEventListener('click', e => {
+      const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
+      if (!hit || !e.clientX) return;
+      thud();
+      if (calm) return;
+      const ring = Object.assign(document.createElement('i'), { className: 'm-ring' });
+      ring.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`;
+      document.body.append(ring);
+      ring.animate([{ scale: .3, opacity: 1 }, { scale: 6, opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => ring.remove();
+      hit.animate([{ translate: '0 0' }, { translate: '-5px 2px' }, { translate: '4px -2px' }, { translate: '-2px 0' }, { translate: '0 0' }], 260);
+    }, true);
+
+    // Rising embers
+    if (!calm) {
+      const c = Object.assign(document.createElement('canvas'), { className: 'm-embers' });
+      document.body.append(c);
+      const x = c.getContext('2d');
+      const size = () => { c.width = innerWidth; c.height = innerHeight; };
+      size();
+      addEventListener('resize', size);
+      // heavy embers: slow rise, drag, and they resist the mouse
+      const bits = Array.from({ length: innerWidth < 700 ? 18 : 40 }, () => ({
+        x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2.2 + .8,
+        vx: 0, vy: 0, rise: Math.random() * .18 + .08, p: Math.random() * 6 }));
+      let mx = -999, my = -999;
+      addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      let before = 0;
+      const draw = t => {
+        const dt = Math.min((t - before) / 16.7, 3); before = t;
+        x.clearRect(0, 0, c.width, c.height);
+        x.fillStyle = ember;
+        bits.forEach(b => {
+          const dx = b.x - mx, dy = b.y - my, d = Math.hypot(dx, dy) || 1;
+          if (d < 130) { const push = (1 - d / 130) * .12 * dt; b.vx += dx / d * push; b.vy += dy / d * push; }
+          b.vx += (Math.sin(t / 2600 + b.p) * .12 - b.vx) * .02 * dt;
+          b.vy += (-b.rise - b.vy) * .02 * dt;
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.y < -5) { b.y = c.height + 5; b.x = Math.random() * c.width; }
+          x.globalAlpha = Math.max(0, Math.min(b.y / c.height, 1)) * .75;
+          x.beginPath();
+          x.arc(b.x, b.y, b.r, 0, 7);
+          x.fill();
+        });
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    }
+  </script>
+</body>
+
+</html>
+ & Cinematographer</title>
+  <meta name="description"
+    content="Portfolio of Manas Mendiratta: video editing, cinematography, color grading and brand films. Available for commissions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Manas Mendiratta – Video Editor, Videographer & Cinematographer">
+  <meta property="og:description" content="Stories shaped frame by frame.">
+  <meta property="og:image" content="https://manas-mendiratta.vercel.app/assets/images/og-image.jpg">
+  <meta property="og:url" content="https://manas-mendiratta.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./src/css/style.css">
+  <!-- Phone and desktop layout -->
+  <style>
+    #grid{--g:10px;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:var(--g);columns:auto}
+    #grid>*{box-sizing:border-box;min-width:0;margin:0!important;flex:0 0 auto}
+    #grid>[data-o="l"]{width:100%!important}
+    #grid>[data-o="v"]{width:calc((100% - var(--g))/2 - .5px)!important}
+    @media (min-width:900px){
+      #grid{--g:18px}
+      #grid>[data-s="side"]{width:calc((100% - 2*var(--g))/5.16 - .5px)!important}
+      #grid>[data-s="centre"]{width:calc((100% - 2*var(--g))*3.16/5.16 - .5px)!important}
+      #grid>[data-s="rest"][data-o="v"]{width:calc((100% - 3*var(--g))/4 - .5px)!important}
+      #grid>[data-s="rest"][data-o="l"]{width:calc((100% - var(--g))/2 - .5px)!important}
+    }
+    @media (max-width:600px){
+      html,body{overflow-x:clip}
+      .wrap{padding-inline:16px!important}
+      .hero h1{font-size:clamp(2.6rem,14vw,4rem)!important}
+      .cta-row{display:flex;flex-direction:column;gap:10px}
+      .cta-row .btn{width:100%;min-height:48px;box-sizing:border-box;text-align:center}
+      .quote-form .two{grid-template-columns:1fr!important}
+      .quote-form :is(input,select,textarea){font-size:16px!important}
+    }
+  </style>
+  <!-- Spotlight, tilt and extras -->
+  <style>
+    #grid>*,#testimonialTrack>*{position:relative;transition:transform .35s ease-out,filter .5s ease-in-out!important}
+    #grid[data-spot]>:not([data-lit]){filter:brightness(.45) saturate(.6)}
+    #grid>*::after{content:"";position:absolute;inset:-6px;pointer-events:none;opacity:0;transform:scale(1.04);
+      transition:opacity .4s ease-in-out,transform .4s ease-in-out;
+      --c:linear-gradient(currentColor,currentColor);
+      background:var(--c) 0 0/18px 2px,var(--c) 0 0/2px 18px,var(--c) 100% 0/18px 2px,var(--c) 100% 0/2px 18px,
+        var(--c) 0 100%/18px 2px,var(--c) 0 100%/2px 18px,var(--c) 100% 100%/18px 2px,var(--c) 100% 100%/2px 18px;
+      background-repeat:no-repeat}
+    #grid>[data-lit]::after{opacity:1;transform:none}
+    @media (hover:none){#grid>:active{transform:scale(.97)}}
+    .m-head{position:fixed;left:14px;bottom:12px;z-index:50;font:600 12px/1 monospace;color:#fff;mix-blend-mode:difference;pointer-events:none}
+    @media (max-width:899px){.m-head{display:none}}
+    .m-surprise{margin:0 0 20px}
+  </style>
+  <!-- Game-menu feel: delete this block and its script to remove -->
+  <style>
+    :root{--heavy:cubic-bezier(.16,1,.3,1)}
+    #grid>*,#testimonialTrack>*{transition:transform .5s var(--heavy),filter .6s ease-in-out!important}
+    #grid>[data-lit]{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ember,#e0ae4b) 55%,transparent))}
+    #grid>*::after{color:var(--ember,#e0ae4b)}
+    #navMenu>a,.btn,.filters button{position:relative;transition:letter-spacing .45s var(--heavy)}
+    #navMenu>a::before,.btn::before,.filters button::before{content:"◆";position:absolute;left:2px;top:50%;font-size:8px;
+      color:var(--ember,#e0ae4b);opacity:0;translate:-12px -50%;transition:opacity .3s,translate .45s var(--heavy)}
+    #navMenu>a:hover,.btn:hover,.filters button:hover{letter-spacing:.08em}
+    #navMenu>a:hover::before,.btn:hover::before,.filters button:hover::before{opacity:1;translate:0 -50%}
+    #navMenu>a:hover::before{translate:-12px -50%}
+    .m-rule{display:block;height:1px;margin:6px 0 24px;transform-origin:left;
+      background:linear-gradient(90deg,var(--ember,#e0ae4b),transparent);transform:scaleX(0);transition:transform 1.2s var(--heavy)}
+    .m-rule.on{transform:scaleX(1)}
+    .m-embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+    .m-ring{position:fixed;width:20px;height:20px;margin:-10px;border:2px solid var(--ember,#e0ae4b);rotate:45deg;pointer-events:none;z-index:9998}
+    .m-sound{position:fixed;right:14px;bottom:12px;z-index:60;background:#000a;color:#fff;border:1px solid #fff4;padding:8px 12px;font:600 12px monospace;cursor:pointer}
+  </style>
+</head>
+
+<body>
+  <div class="loader" id="loader" aria-hidden="true"><span data-brand></span></div>
+
+  <header class="nav" id="nav">
+    <a href="#home" class="brand" data-brand>Manas Mendiratta</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu"
+      aria-expanded="false"><span></span><span></span></button>
+    <nav id="navMenu" aria-label="Primary">
+      <a href="#testimonials">Testimonials</a>
+      <a href="#work">Work</a>
+      <!-- <a href="#services">Services</a> -->
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <span>|</span>
+      <span class="socials" data-socials></span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <video id="heroVideo" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      <div class="hero-shade"></div>
+      <div class="hero-inner">
+        <p class="timecode" aria-hidden="true">REC <span id="tc">00:00:00:00</span></p>
+        <h1 data-brand>Manas Mendiratta</h1>
+        <p class="hero-title" data-titleline></p>
+        <p class="hero-tag" data-tagline></p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#work">Explore My Work</a>
+          <!-- <a class="btn btn" href="#services">Book a Project</a> -->
+        </div>
+      </div>
+    </section>
+
+    <section class="section testimonials-section" id="testimonials">
+      <div class="wrap">
+        <div class="testimonials-heading reveal">
+          <div>
+            <p class="eyebrow">Words that matter</p>
+            <h2>Video Testimonials</h2>
+          </div>
+          <div class="testimonial-controls" aria-label="Testimonial carousel controls">
+            <button class="testimonial-arrow" id="testimonialPrev" type="button" aria-label="Scroll testimonials left">&#8592;</button>
+            <button class="testimonial-arrow" id="testimonialNext" type="button" aria-label="Scroll testimonials right">&#8594;</button>
+          </div>
+        </div>
+        <div class="testimonial-viewport reveal" id="testimonialViewport">
+          <div class="testimonial-track" id="testimonialTrack"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="wrap">
+        <h2 class="reveal">Selected Work</h2>
+        <div class="filters reveal" id="filters" role="group" aria-label="Filter projects"></div>
+        <div class="grid" id="grid"></div>
+        <p class="empty" id="empty" hidden>No projects in this category yet. Check back soon.</p>
+      </div>
+    </section>
+
+    <!-- <section class="section" id="services">
+      <div class="wrap">
+        <h2 class="reveal">Services & Packages</h2>
+        <ul class="services" id="services-list"></ul>
+        <div class="packages-wrap reveal" id="packages-wrap"></div>
+        <div class="terms-grid reveal" id="terms-grid"></div>
+      </div>
+    </section> -->
+
+    <section class="section" id="about">
+      <div class="wrap about">
+        <figure class="reveal">
+          <img data-media id="portrait" alt="Portrait of Manas Mendiratta" loading="lazy" width="800" height="1000">
+        </figure>
+        <div class="reveal">
+          <h2>About</h2>
+          <p class="lead">I'm Manas, a video editor and cinematographer based in New Delhi. I handle the shoot and the
+            edit myself, so nothing gets lost between the two.</p>
+          <h3>Philosophy</h3>
+          <p>Brand films, reels, and podcasts planned for the platform before the camera rolls, then shot and edited end
+            to end.</p>
+          <h3>Experience & specialisations</h3>
+          <p>Campaigns and content across food, hospitality, lifestyle, and short-form storytelling, including work with
+            brands like Lee Kum Kee and MRK Foods.</p>
+          <h3>Gear & Workflow</h3>
+          <p>End-to-end shooting, lighting direction, pacing, sound cleanup, color grading, and motion graphics.</p>
+          <div class="software" id="software" aria-label="Software"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="wrap contact-grid">
+        <div class="reveal">
+          <h2>Have a project in mind?</h2>
+          <p class="lead">Share your date and the kind of content you need, and I'll reply with a confirmed quote and
+            available slots. Dates fill up quickly, so book early.</p>
+          <div class="cta-row" style="margin-bottom: 1.5rem;">
+            <button class="btn" type="button" data-quote data-mode="contact" data-plan="Not sure yet">Get in
+              Contact</button>
+            <button class="btn btn-primary" type="button" data-quote data-mode="quote" data-plan="Not sure yet">Custom
+              Quote</button>
+          </div>
+          <ul class="contact-list" id="contact-list"></ul>
+        </div>
+        <div class="reveal contact-aside">
+          <h3>How Booking Works</h3>
+          <p>Select <strong>Get in Contact</strong> for general questions, collaborations, or availability checks, or
+            <strong>Custom Quote</strong> to request pricing for a shoot, edit package, or monthly retainer.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot">
+      <div><strong data-brand></strong>
+        <p data-titleline></p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#work">Work</a>
+        <!-- <a href="#services">Services</a> -->
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <span class="socials" data-socials></span>
+    </div>
+    <div class="wrap foot-base"><small>© <span id="year"></span> <span data-brand></span>. All rights reserved.</small>
+      <button class="totop" id="toTop" aria-label="Back to top">Back to top</button>
+    </div>
+  </footer>
+
+  <!-- Project viewer modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden>
+    <div class="modal-box" id="modalBox" data-layout="landscape">
+      <button class="modal-close" id="mClose" type="button" aria-label="Close">Close</button>
+      <div class="player" id="mPlayer"></div>
+      <div class="modal-info">
+        <p class="meta" id="mMeta"></p>
+        <h3 id="mTitle"></h3>
+        <p id="mDetails"></p>
+        <p class="meta" id="mRole"></p>
+        <ul class="tags" id="mTools"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote / Booking popup (Primary Theme) -->
+  <dialog class="quote-dialog" id="quote" aria-labelledby="qt">
+    <button class="quote-close" id="quoteClose" type="button" aria-label="Close quote modal">&times;</button>
+    <p class="quote-eyebrow" id="qEyebrow">Booking &amp; Enquiries</p>
+    <h2 id="qt">Want a custom quote?</h2>
+    <p class="lead quote-lead" id="qLead">Tell me about your project. I'll reply with a quote and open dates.</p>
+    <form class="form quote-form" id="qform" novalidate>
+      <input type="hidden" name="inquiry_type" id="qInquiryType" value="Custom Quote">
+      <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="two">
+        <label>Your name<input name="name" placeholder="e.g. John Doe" required autocomplete="name"></label>
+        <label>Phone / WhatsApp<input name="phone" type="tel" placeholder="e.g. +91-9876543210" required
+            autocomplete="tel"></label>
+      </div>
+      <label>Email<input name="email" type="email" placeholder="e.g. john@creslog.in" required
+          autocomplete="email"></label>
+      <div class="two">
+        <label>Project type<select name="project_type" required>
+            <option value="">Choose one</option>
+            <option>Reel / Short-film</option>
+            <option>YouTube or Feature video</option>
+            <option>Brand film</option>
+            <option>Food / Restaurant shoot</option>
+            <option>Podcast</option>
+            <option>Monthly content</option>
+            <option>Other</option>
+          </select></label>
+        <label>Plan you're interested in<select name="plan" id="planSel">
+            <option value="Not sure yet">Not sure yet</option>
+          </select></label>
+      </div>
+      <div class="two">
+        <label>Location of shoot<input name="location" placeholder="e.g. Gurugram"></label>
+        <label>Preferred date<input name="date" type="date"></label>
+      </div>
+      <label>Brand / business name<input name="brand" placeholder="e.g. Creslog Pvt. Ltd."></label>
+      <label>Project details<textarea name="details" rows="3"
+          placeholder="What are you making and where will it be posted?"></textarea></label>
+      <button class="btn btn-primary" type="submit" id="qsubmit">Get a custom quote</button>
+      <p class="form-note" id="qmsg" role="status"></p>
+    </form>
+  </dialog>
+
+  <script type="module" src="./src/js/projects.js"></script>
+  <script type="module" src="./src/js/main.js"></script>
+
+  <!-- Animations: delete this script block to remove them -->
+  <script type="module">
+/* motion.js: add-on animations. Uses your own colours and fonts. */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const ease = 'cubic-bezier(.16,1,.3,1)';
+  const skip = 'dialog,[role="dialog"],[class*="modal"],form';
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .m-bar{position:fixed;top:0;left:0;height:3px;width:100%;background:currentColor;
+    transform-origin:left;transform:scaleX(0);z-index:9999;pointer-events:none}
+  .m-letter{display:inline-block;white-space:pre}
+  a[aria-current="true"]{text-decoration:underline;text-underline-offset:6px}`;
+  document.head.append(css);
+
+  // 1. Scroll progress bar
+  const bar = Object.assign(document.createElement('div'), { className: 'm-bar' });
+  document.body.append(bar);
+  const progress = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener('scroll', progress, { passive: true });
+  progress();
+
+  // 2. Name rises in letter by letter
+  const h1 = document.querySelector('h1');
+  if (h1 && !h1.children.length) {
+    const text = h1.textContent.trim();
+    h1.setAttribute('aria-label', text);
+    h1.textContent = '';
+    let i = 0;
+    text.split(' ').forEach((word, w) => {
+      if (w) h1.append(' ');
+      const group = document.createElement('span');
+      group.style.whiteSpace = 'nowrap';
+      group.setAttribute('aria-hidden', 'true');
+      [...word].forEach(ch => {
+        const s = Object.assign(document.createElement('span'), { className: 'm-letter', textContent: ch });
+        group.append(s);
+        s.animate([{ opacity: 0, translate: '0 .6em' }, { opacity: 1, translate: '0 0' }],
+          { duration: 700, delay: 900 + i++ * 45, easing: ease, fill: 'backwards' });
+      });
+      h1.append(group);
+    });
+  }
+
+  // 4. Headings wipe in, images and text slide up
+  const io = new IntersectionObserver(entries => {
+    entries.filter(e => e.isIntersecting).forEach((e, n) => {
+      const el = e.target;
+      io.unobserve(el);
+      const frames = el.tagName === 'H2'
+        ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }]
+        : [{ opacity: 0, translate: '0 40px' }, { opacity: 1, translate: '0 0' }];
+      el.animate(frames, { duration: 1100, delay: n * 120, easing: ease, fill: 'backwards' });
+    });
+  }, { threshold: 0.15 });
+
+  // 6. Magnetic buttons
+  const magnet = el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.translate = `${(e.clientX - r.left - r.width / 2) * .25}px ${(e.clientY - r.top - r.height / 2) * .35}px`;
+    });
+    el.addEventListener('pointerleave', () => (el.style.translate = ''));
+  };
+
+  // Runs again when your videos or cards load later
+  const seen = new WeakSet();
+  const once = (sel, fn) => document.querySelectorAll(sel).forEach(el => {
+    if (!seen.has(el)) { seen.add(el); fn(el); }
+  });
+  const scan = () => {
+    once('section h2, section h3, section p, section img', el => {
+      if (!el.closest(skip) && (/^H[23]$/.test(el.tagName) || !el.closest('.reveal'))) io.observe(el);
+    });
+    if (!fine) return;
+    once('.btn, .testimonial-arrow', el => {
+      if (!el.closest(skip)) magnet(el);
+    });
+  };
+  scan();
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+
+  // 7. Menu shows which section you are in
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) document.querySelectorAll('#navMenu a[href^="#"]').forEach(a =>
+      a.setAttribute('aria-current', a.hash === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('#testimonials, #work, #about, #contact').forEach(s => spy.observe(s));
+})();
+  </script>
+  <script type="module">
+    import { PROJECTS } from './src/js/projects.js';
+    const grid = document.getElementById('grid');
+    const byTitle = [...PROJECTS].sort((a, b) => b.title.length - a.title.length);
+    const set = (el, styles) => Object.entries(styles).forEach(([k, v]) => el.style.setProperty(k, v, 'important'));
+    // Shape each thumbnail box to the ratio in projects.js
+    const fit = (card, ratio) => {
+      const media = card.querySelector('img, video, iframe');
+      if (!media) return;
+      const hasText = el => el.querySelector('h2, h3, h4, p');
+      let box = media.parentElement;
+      if (box === card || hasText(box)) {
+        set(media, { width: '100%', height: 'auto', 'aspect-ratio': ratio, 'object-fit': 'cover' });
+        return;
+      }
+      box.querySelectorAll('img, video, iframe').forEach(m => set(m, { position: 'absolute', inset: '0', width: '100%', height: '100%', 'object-fit': 'cover' }));
+      set(box, { position: 'relative', width: '100%', height: 'auto', 'min-height': '0', 'max-height': 'none', padding: '0', 'aspect-ratio': ratio });
+      for (let el = box.parentElement; el && el !== card && !hasText(el); el = el.parentElement)
+        set(el, { height: 'auto', 'max-height': 'none', 'aspect-ratio': 'auto', padding: '0' });
+    };
+    const wide = matchMedia('(min-width:900px)');
+    // Experiment: silent preview while the mouse rests on a video
+    const hover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
+    const ready = new WeakSet();
+    const preview = (card, project) => {
+      if (!hover || ready.has(card) || !project.videoUrl?.endsWith('.mp4')) return;
+      ready.add(card);
+      let timer, video;
+      card.addEventListener('pointerenter', () => {
+        timer = setTimeout(() => {
+          const box = card.querySelector('img')?.parentElement;
+          if (!box || box === card || box.querySelector('video')) return;
+          video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true,
+            src: project.videoUrl.replace('/upload/', '/upload/q_auto,w_640/') });
+          video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .4s';
+          video.onplaying = e => (e.target.style.opacity = 1);
+          box.append(video);
+          video.play().catch(() => {});
+        }, 250);
+      });
+      card.addEventListener('pointerleave', () => {
+        clearTimeout(timer);
+        video?.remove();
+        video = null;
+      });
+    };
+
+    const arrange = () => {
+      const cards = [...grid.children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none');
+      cards.forEach(c => {
+        const project = byTitle.find(p => c.textContent.includes(p.title.trim()));
+        const [w, ht] = (project?.aspectRatio || '16:9').split(':').map(Number);
+        c.dataset.o = ht > w ? 'v' : 'l';
+        fit(c, `${w} / ${ht}`);
+        // keep heads in frame on this thumbnail
+        if (project?.title.startsWith('Vikas Kumbh'))
+          c.querySelector('img')?.style.setProperty('object-position', 'center top', 'important');
+        if (project) preview(c, project);
+      });
+      const L = cards.filter(c => c.dataset.o === 'l'), V = cards.filter(c => c.dataset.o === 'v');
+      let n = 0;
+      const put = (c, s) => { c.dataset.s = s; c.style.order = n++; };
+      const vFirst = cards[0]?.dataset.o === 'v';
+      while (L.length && V.length >= 2) {
+        const l = L.shift(), a = V.shift(), b = V.shift();
+        if (wide.matches) { put(a, 'side'); put(l, 'centre'); put(b, 'side'); }
+        else if (vFirst) { put(a, 'side'); put(b, 'side'); put(l, 'centre'); }
+        else { put(l, 'centre'); put(a, 'side'); put(b, 'side'); }
+      }
+      [...L, ...V].forEach(c => put(c, 'rest'));
+    };
+    let t;
+    const later = () => { clearTimeout(t); t = setTimeout(arrange, 60); };
+    new MutationObserver(later).observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    wide.addEventListener('change', arrange);
+    later();
+  </script>
+  <script type="module">
+    const grid = document.getElementById('grid');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Tilt + spotlight: the light only moves when you reach another card, so gaps never flash
+    const hoverFx = (row, spot) => {
+      if (!row || !mouse) return;
+      let card;
+      const reset = () => {
+        if (!card) return;
+        card.style.removeProperty('transform');
+        delete card.dataset.lit;
+        card = null;
+      };
+      row.addEventListener('pointermove', e => {
+        const next = [...row.children].find(c => c.contains(e.target));
+        if (!next) { if (card) card.style.removeProperty('transform'); return; }
+        if (next !== card) { reset(); card = next; if (spot) { card.dataset.lit = ''; row.dataset.spot = ''; } }
+        if (calm) return;
+        const r = card.getBoundingClientRect();
+        const max = Math.min(7, 2200 / r.width);
+        const x = (e.clientX - r.left) / r.width - .5;
+        const y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`;
+      });
+      row.addEventListener('pointerleave', () => { reset(); delete row.dataset.spot; });
+    };
+    hoverFx(grid, true);
+    hoverFx(document.getElementById('testimonialTrack'), false);
+
+    // Surprise me: opens a random piece
+    const surprise = Object.assign(document.createElement('button'), { type: 'button', className: 'btn m-surprise', textContent: '🎬 Surprise me' });
+    surprise.addEventListener('click', () => {
+      const cards = [...grid.children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none');
+      const pick = cards[Math.floor(Math.random() * cards.length)];
+      (pick?.querySelector('img') || pick)?.click();
+    });
+    grid.before(surprise);
+
+    // Scrolling runs a timecode, like a playhead
+    const head = Object.assign(document.createElement('div'), { className: 'm-head' });
+    head.setAttribute('aria-hidden', 'true');
+    document.body.append(head);
+    const two = n => String(n).padStart(2, '0');
+    const tick = () => {
+      const f = Math.round(scrollY / 4);
+      head.textContent = `▶ ${two(Math.floor(f / 1440))}:${two(Math.floor(f / 24) % 60)}:${two(f % 24)}`;
+    };
+    addEventListener('scroll', tick, { passive: true });
+    tick();
+  </script>
+  <script type="module">
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const accent = getComputedStyle(document.querySelector('.btn-primary') || document.body).backgroundColor;
+    const ember = accent && accent !== 'rgba(0, 0, 0, 0)' ? accent : '#e0ae4b';
+    document.documentElement.style.setProperty('--ember', ember);
+
+    // A line forges itself under each section title
+    const seen = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)));
+    document.querySelectorAll('main section h2').forEach(title => {
+      const rule = Object.assign(document.createElement('span'), { className: 'm-rule' });
+      title.after(rule);
+      seen.observe(rule);
+    });
+
+    // Your music, with hover and click sounds cut from the same track
+    let soundOn = true;
+    try { soundOn = localStorage.getItem('sound') !== 'off'; } catch {}
+    const music = new Audio('/theme.mp3');
+    music.loop = true;
+    music.preload = 'auto';
+    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound' });
+    const label = () => (toggle.textContent = !soundOn ? '♫ SOUND OFF' : music.paused ? '♫ TAP FOR SOUND' : '♫ SOUND ON');
     let ac, fx;
     const clips = {};
     const build = () => {
