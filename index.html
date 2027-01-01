@@ -46,7 +46,7 @@
   <!-- Spotlight, tilt and extras -->
   <style>
     #grid>*,#testimonialTrack>*{position:relative;transition:transform .35s ease-out,filter .5s ease-in-out!important}
-    #grid[data-spot]>:not([data-lit]){filter:brightness(.45) saturate(.6)}
+    
     #grid>*::after{content:"";position:absolute;inset:-6px;pointer-events:none;opacity:0;transform:scale(1.04);
       transition:opacity .4s ease-in-out,transform .4s ease-in-out;
       --c:linear-gradient(currentColor,currentColor);
@@ -57,7 +57,6 @@
     @media (hover:none){#grid>:active{transform:scale(.97)}}
     .m-head{position:fixed;left:14px;bottom:12px;z-index:50;font:600 12px/1 monospace;color:#fff;mix-blend-mode:difference;pointer-events:none}
     @media (max-width:899px){.m-head{display:none}}
-    .m-surprise{margin:0 0 20px}
   </style>
   <!-- Game-menu feel: delete this block and its script to remove -->
   <style>
@@ -76,7 +75,32 @@
     .m-rule.on{transform:scaleX(1)}
     .m-embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
     .m-ring{position:fixed;width:20px;height:20px;margin:-10px;border:2px solid var(--ember,#e0ae4b);rotate:45deg;pointer-events:none;z-index:9998}
-    .m-sound{position:fixed;right:14px;bottom:12px;z-index:60;background:#000a;color:#fff;border:1px solid #fff4;padding:8px 12px;font:600 12px monospace;cursor:pointer}
+  </style>
+  <!-- Hover, click and entrance polish -->
+  <style>
+    #grid>*::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease-in-out;
+      background:radial-gradient(320px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.14),transparent 65%)}
+    #grid>:hover::before{opacity:1}
+    #grid>* h3{background:linear-gradient(var(--ember,#e0ae4b),var(--ember,#e0ae4b)) 0 100%/0 1px no-repeat;width:fit-content;max-width:100%;
+      transition:background-size .5s var(--heavy),translate .5s var(--heavy)}
+    #grid>:hover h3{background-size:100% 1px;translate:4px 0}
+    #grid>*,.btn,.filters button{cursor:pointer}
+    #grid>:active,.btn:active,.filters button:active{scale:.97}
+  </style>
+  <!-- The ember from Bijuka -->
+  <style>
+    .e{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;z-index:9997;
+      background:var(--ember,#e0ae4b);box-shadow:0 0 14px 4px color-mix(in srgb,var(--ember,#e0ae4b) 45%,transparent)}
+    .e-spark{width:4px;height:4px;margin:-2px}
+    main h2{transition:color .9s}
+    main h2:not(.lit){color:#77736b}
+    main section:not(.hero){position:relative}
+    main section:not(.hero)::before{content:"";position:absolute;left:50%;top:0;width:1px;height:64px;transform-origin:top;transform:scaleY(0);
+      background:linear-gradient(var(--ember,#e0ae4b),transparent);transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+    main section.fed::before{transform:scaleY(1)}
+    .loop{min-height:80vh;display:grid;place-content:center;text-align:center;gap:18px;padding:40px 16px}
+    .loop p{font-family:'Instrument Serif',serif;font-size:clamp(2.5rem,11vw,7rem);margin:0}
+    .loop button{background:none;border:0;color:#8d887e;font:inherit;cursor:pointer}
   </style>
 </head>
 
@@ -359,7 +383,7 @@
   });
   const scan = () => {
     once('section h2, section h3, section p, section img', el => {
-      if (!el.closest(skip) && (/^H[23]$/.test(el.tagName) || !el.closest('.reveal'))) io.observe(el);
+      if (!el.closest(skip) && !el.closest('#grid') && (/^H[23]$/.test(el.tagName) || !el.closest('.reveal'))) io.observe(el);
     });
     if (!fine) return;
     once('.btn, .testimonial-arrow', el => {
@@ -389,10 +413,10 @@
       const hasText = el => el.querySelector('h2, h3, h4, p');
       let box = media.parentElement;
       if (box === card || hasText(box)) {
-        set(media, { width: '100%', height: 'auto', 'aspect-ratio': ratio, 'object-fit': 'cover' });
+        set(media, { width: '100%', height: 'auto', 'aspect-ratio': ratio, 'object-fit': 'contain' });
         return;
       }
-      box.querySelectorAll('img, video, iframe').forEach(m => set(m, { position: 'absolute', inset: '0', width: '100%', height: '100%', 'object-fit': 'cover' }));
+      box.querySelectorAll('img, video, iframe').forEach(m => set(m, { position: 'absolute', inset: '0', width: '100%', height: '100%', 'object-fit': 'contain' }));
       set(box, { position: 'relative', width: '100%', height: 'auto', 'min-height': '0', 'max-height': 'none', padding: '0', 'aspect-ratio': ratio });
       for (let el = box.parentElement; el && el !== card && !hasText(el); el = el.parentElement)
         set(el, { height: 'auto', 'max-height': 'none', 'aspect-ratio': 'auto', padding: '0' });
@@ -411,7 +435,7 @@
           if (!box || box === card || box.querySelector('video')) return;
           video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true,
             src: project.videoUrl.replace('/upload/', '/upload/q_auto,w_640/') });
-          video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .4s';
+          video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#121212;pointer-events:none;opacity:0;transition:opacity .4s';
           video.onplaying = e => (e.target.style.opacity = 1);
           box.append(video);
           video.play().catch(() => {});
@@ -485,15 +509,6 @@
     hoverFx(grid, true);
     hoverFx(document.getElementById('testimonialTrack'), false);
 
-    // Surprise me: opens a random piece
-    const surprise = Object.assign(document.createElement('button'), { type: 'button', className: 'btn m-surprise', textContent: '🎬 Surprise me' });
-    surprise.addEventListener('click', () => {
-      const cards = [...grid.children].filter(c => !c.hidden && getComputedStyle(c).display !== 'none');
-      const pick = cards[Math.floor(Math.random() * cards.length)];
-      (pick?.querySelector('img') || pick)?.click();
-    });
-    grid.before(surprise);
-
     // Scrolling runs a timecode, like a playhead
     const head = Object.assign(document.createElement('div'), { className: 'm-head' });
     head.setAttribute('aria-hidden', 'true');
@@ -520,131 +535,118 @@
       seen.observe(rule);
     });
 
-    // Very soft ember sound and gentle hover/click touches (no audio files)
-    let soundOn = true;
-    try { soundOn = localStorage.getItem('sound') !== 'off'; } catch {}
-    let ac, fx, bed, white, step = 0;
-    const scale = [523.25, 587.33, 659.25, 783.99, 880];
-    const toggle = Object.assign(document.createElement('button'), { type: 'button', className: 'm-sound' });
-    const running = () => ac && ac.state === 'running';
-    const label = () => (toggle.textContent = !soundOn ? '♫ SOUND OFF' : running() ? '♫ SOUND ON' : '♫ TAP FOR SOUND');
-    const noise = (filter, freq, volume, length, to) => {
-      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
-      s.buffer = white; f.type = filter; f.frequency.value = freq; g.gain.value = volume;
-      s.connect(f).connect(g).connect(to);
-      if (length) {
-        g.gain.setValueAtTime(volume, t);
-        g.gain.exponentialRampToValueAtTime(.001, t + length);
-        s.start(t, Math.random()); s.stop(t + length);
-      } else { s.loop = true; s.start(); }
-    };
-    const crackle = () => {
-      if (running() && soundOn) noise('bandpass', 1200 + Math.random() * 3000, .03 + Math.random() * .09, .015 + Math.random() * .04, bed);
-      setTimeout(crackle, 60 + Math.random() * 500);
-    };
-    const build = () => {
-      if (ac) return;
-      ac = new AudioContext();
-      fx = ac.createGain(); fx.gain.value = .35; fx.connect(ac.destination);
-      bed = ac.createGain(); bed.gain.value = 0; bed.connect(ac.destination);
-      white = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-      const d = white.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      noise('lowpass', 260, .05, 0, bed); // low warmth of the fire
-      ac.onstatechange = label;
-      crackle();
-    };
-    const note = (freq, length, volume) => {
-      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(volume, t + .01);
-      g.gain.exponentialRampToValueAtTime(.001, t + length);
-      o.connect(g).connect(fx);
-      o.start(t); o.stop(t + length + .05);
-    };
-    const ping = name => {
-      if (!soundOn || !running()) return;
-      if (name === 'hover') note(scale[[0, 1, 2, 3, 4, 3, 2, 1][step++ % 8]], .4, .035);
-      else { note(130.81, .35, .18); noise('bandpass', 2200, .12, .08, fx); }
-    };
-    const thud = () => ping('click');
-    // quiet the fire while one of your videos is playing
-    const sync = () => {
-      if (running()) {
-        const modal = document.getElementById('modal');
-        const busy = (modal && !modal.hidden) || [...document.querySelectorAll('video')].some(v => !v.paused && !v.muted);
-        bed.gain.setTargetAtTime(soundOn && !busy && !document.hidden ? .35 : 0, ac.currentTime, .4);
-      }
-      label();
-    };
-    const start = () => { build(); ac.resume().then(sync); };
-    let last;
-    addEventListener('pointerover', e => {
-      const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
-      if (hit && hit !== last) ping('hover');
-      last = hit;
-    });
-    toggle.addEventListener('click', () => {
-      soundOn = soundOn && !running() ? true : !soundOn;
-      try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch {}
-      start();
-    });
-    document.body.append(toggle);
-    const unlock = e => { if (soundOn && e.target !== toggle) start(); };
-    ['pointerdown', 'pointerup', 'keydown'].forEach(n => addEventListener(n, unlock, true));
-    setInterval(sync, 500);
-    if (soundOn) start(); // try as soon as the site opens
-    label();
+  </script>
+  <script type="module">
+    const grid = document.getElementById('grid');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const heavy = 'cubic-bezier(.16,1,.3,1)';
+      const rise = (el, i) => el.animate(
+        [{ opacity: 0, translate: '0 60px', scale: .94 }, { opacity: 1, translate: '0 0', scale: 1 }],
+        { duration: 900, delay: i * 90, easing: heavy, fill: 'backwards' });
 
-    // Impact on click: shockwave and a short jolt
+      // cards rise one after another as you reach them, and again after filtering
+      const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
+        io.unobserve(e.target);
+        rise(e.target, i);
+      }), { threshold: .1 });
+      const seen = new WeakSet();
+      const watch = () => [...grid.children].forEach(c => { if (!seen.has(c)) { seen.add(c); io.observe(c); } });
+      new MutationObserver(watch).observe(grid, { childList: true });
+      watch();
+      document.getElementById('filters')?.addEventListener('click', () => setTimeout(() => {
+        [...grid.children].filter(c => !c.hidden && c.getBoundingClientRect().top < innerHeight)
+          .forEach((c, i) => { c.getAnimations().forEach(a => a.cancel()); rise(c, i); });
+      }, 80));
+
+      // a soft light follows the mouse over each card
+      grid.addEventListener('pointermove', e => {
+        const card = [...grid.children].find(c => c.contains(e.target));
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--gx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--gy', `${e.clientY - r.top}px`);
+      });
+
+      // the project viewer opens like a cinema screen
+      const modal = document.getElementById('modal');
+      new MutationObserver(() => {
+        if (modal.hidden) return;
+        modal.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+        document.getElementById('modalBox').animate(
+          [{ clipPath: 'inset(48% 0 48% 0)', scale: .96 }, { clipPath: 'inset(0 0 0 0)', scale: 1 }],
+          { duration: 700, easing: heavy });
+      }).observe(modal, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  </script>
+  <script type="module">
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const heavy = 'cubic-bezier(.16,1,.3,1)';
+    const ember = Object.assign(document.createElement('i'), { className: 'e' });
+    document.body.append(ember);
+    const titles = [...document.querySelectorAll('main h1, main h2')];
+    let x = innerWidth / 2, y = innerHeight / 2, held = null, active = null;
+
+    // the ember rests beside whatever the visitor is looking at
+    const aim = () => {
+      const el = held?.isConnected ? held : active;
+      if (!el) return [innerWidth / 2, innerHeight * .8];
+      const r = el.getBoundingClientRect();
+      return [Math.max(10, r.left - 12), Math.min(innerHeight - 20, Math.max(20, r.top + (held ? 12 : r.height / 2)))];
+    };
+    const move = t => {
+      const [tx, ty] = aim(), k = calm ? 1 : .07;
+      x += (tx - x) * k; y += (ty - y) * k;
+      ember.style.translate = `${x}px ${y + (calm ? 0 : Math.sin(t / 500) * 3)}px`;
+      requestAnimationFrame(move);
+    };
+    requestAnimationFrame(move);
+
+    // when it arrives, the title catches light and its section is fed
+    const look = () => {
+      const seen = titles.filter(t => t.getBoundingClientRect().top < innerHeight * .65);
+      active = seen.at(-1) || titles[0];
+      seen.forEach(t => { t.classList.add('lit'); t.closest('section')?.classList.add('fed'); });
+    };
+    addEventListener('scroll', look, { passive: true });
+    look();
+
+    const target = '#grid > *, #testimonialTrack > *, .btn, .filters button';
+    addEventListener('pointerover', e => { if (e.pointerType === 'mouse') held = e.target.closest(target); });
+
+    // a click scatters sparks from the ember
     addEventListener('click', e => {
-      const hit = e.target.closest('#grid > *, #testimonialTrack > *, .btn, .filters button, #navMenu a');
-      if (!hit || !e.clientX) return;
-      thud();
-      if (calm) return;
-      const ring = Object.assign(document.createElement('i'), { className: 'm-ring' });
-      ring.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`;
-      document.body.append(ring);
-      ring.animate([{ scale: .3, opacity: 1 }, { scale: 6, opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => ring.remove();
-      hit.animate([{ translate: '0 0' }, { translate: '-5px 2px' }, { translate: '4px -2px' }, { translate: '-2px 0' }, { translate: '0 0' }], 260);
+      if (calm || !e.clientX || !e.target.closest(target + ', #navMenu a')) return;
+      x = e.clientX; y = e.clientY;
+      for (let i = 0; i < 12; i++) {
+        const s = Object.assign(document.createElement('i'), { className: 'e e-spark' });
+        document.body.append(s);
+        const a = i / 12 * Math.PI * 2, d = 30 + Math.random() * 50;
+        s.animate([{ translate: `${x}px ${y}px`, opacity: 1 }, { translate: `${x + Math.cos(a) * d}px ${y + Math.sin(a) * d + 30}px`, opacity: 0 }],
+          { duration: 700, easing: heavy, fill: 'forwards' }).onfinish = () => s.remove();
+      }
     }, true);
 
-    // Rising embers
-    if (!calm) {
-      const c = Object.assign(document.createElement('canvas'), { className: 'm-embers' });
-      document.body.append(c);
-      const x = c.getContext('2d');
-      const size = () => { c.width = innerWidth; c.height = innerHeight; };
-      size();
-      addEventListener('resize', size);
-      // heavy embers: slow rise, drag, and they resist the mouse
-      const bits = Array.from({ length: innerWidth < 700 ? 18 : 40 }, () => ({
-        x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2.2 + .8,
-        vx: 0, vy: 0, rise: Math.random() * .18 + .08, p: Math.random() * 6 }));
-      let mx = -999, my = -999;
-      addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-      let before = 0;
-      const draw = t => {
-        const dt = Math.min((t - before) / 16.7, 3); before = t;
-        x.clearRect(0, 0, c.width, c.height);
-        x.fillStyle = ember;
-        bits.forEach(b => {
-          const dx = b.x - mx, dy = b.y - my, d = Math.hypot(dx, dy) || 1;
-          if (d < 130) { const push = (1 - d / 130) * .12 * dt; b.vx += dx / d * push; b.vy += dy / d * push; }
-          b.vx += (Math.sin(t / 2600 + b.p) * .12 - b.vx) * .02 * dt;
-          b.vy += (-b.rise - b.vy) * .02 * dt;
-          b.x += b.vx * dt; b.y += b.vy * dt;
-          if (b.y < -5) { b.y = c.height + 5; b.x = Math.random() * c.width; }
-          x.globalAlpha = Math.max(0, Math.min(b.y / c.height, 1)) * .75;
-          x.beginPath();
-          x.arc(b.x, b.y, b.r, 0, 7);
-          x.fill();
-        });
-        requestAnimationFrame(draw);
+    // the end flows back into the beginning
+    const loop = Object.assign(document.createElement('div'), { className: 'loop' });
+    const name = document.createElement('p');
+    name.textContent = document.querySelector('.brand').textContent;
+    const again = Object.assign(document.createElement('button'), { type: 'button', textContent: '↑ Back to the beginning' });
+    loop.append(name, again);
+    document.querySelector('footer').after(loop);
+    const restart = () => {
+      const veil = loop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 1 : 500, fill: 'forwards' });
+      veil.onfinish = () => {
+        scrollTo({ top: 0, behavior: 'instant' });
+        veil.cancel();
+        document.querySelector('.hero').animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 1 : 900 });
       };
-      requestAnimationFrame(draw);
-    }
+    };
+    again.addEventListener('click', restart);
+    let wait;
+    new IntersectionObserver(([e]) => {
+      clearTimeout(wait);
+      if (e.intersectionRatio > .95 && !calm && scrollY > innerHeight) wait = setTimeout(restart, 1400);
+    }, { threshold: [0, .96] }).observe(loop);
   </script>
 </body>
 
