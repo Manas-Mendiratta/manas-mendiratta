@@ -107,6 +107,51 @@
     .snd{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:6px}
     .snd button{background:#121212d9;color:#eae6dc;border:1px solid #ffffff40;padding:8px 12px;font:600 12px/1 Manrope,sans-serif;cursor:pointer}
   </style>
+  <!-- Banner, Sköll and Hati -->
+  <style>
+    .snd{left:12px;right:auto}
+    .m-head{display:none}
+    .flag{position:fixed;left:8px;bottom:52px;z-index:9999;background:none;border:0;padding:4px;cursor:pointer;display:flex;align-items:flex-end;gap:6px;color:#b9b2a4;font:italic 15px 'Instrument Serif',serif}
+    .flag span{opacity:0;transition:opacity .4s;white-space:nowrap}
+    .flag:hover span,.flag:focus-visible span{opacity:1}
+    .flag .cloth{transform-origin:10px 12px;animation:flap 1.9s ease-in-out infinite;transition:fill .6s}
+    .flag.still .cloth{animation:none;transform:rotate(68deg) scale(.75,.9);transition:transform 1.4s cubic-bezier(.3,1.5,.5,1);fill:#55413b}
+    @keyframes flap{30%{transform:skewY(7deg) scaleX(.9)}60%{transform:skewY(-6deg) scaleX(1.04)}}
+
+    .den{position:fixed;right:6px;bottom:4px;z-index:9998;width:104px;background:none;border:0;padding:0;cursor:pointer;color:#eae6dc;font:italic 17px 'Instrument Serif',serif;text-align:center}
+    .den svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 4px 8px #000a)}
+    .den b{display:block;font-weight:400;background:#121212e6;border:1px solid #ffffff30;padding:3px 0;margin:0 6px 4px;animation:call 2.4s ease-in-out infinite}
+    .den .tail{transform-origin:82px 98px;animation:wag 2.2s ease-in-out infinite}
+    .den .head{transform-origin:46px 58px;animation:cock 6s ease-in-out infinite}
+    .den .ear{transform-origin:58px 24px;animation:twitch 4.3s infinite}
+    .den .eyes{transform-origin:45px 38px;animation:blink 5s infinite}
+    .den .chest{transform-origin:55px 100px;animation:breathe 3.2s ease-in-out infinite}
+    .den .orb{animation:bob 3s ease-in-out infinite}
+    .den:hover .tail{animation-duration:.55s}
+    .den:hover .head{animation:none;transform:rotate(-9deg) translateY(-3px);transition:transform .35s}
+    @keyframes wag{50%{transform:rotate(16deg)}}
+    @keyframes cock{0%,55%,100%{transform:none}65%,85%{transform:rotate(-10deg)}}
+    @keyframes twitch{0%,90%,100%{transform:none}94%{transform:rotate(14deg)}}
+    @keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
+    @keyframes breathe{50%{transform:scale(1.03,1.025)}}
+    @keyframes bob{50%{translate:0 -6px}}
+    @keyframes call{50%{translate:0 -4px;border-color:var(--ember,#e0ae4b)}}
+    .run{position:fixed;left:0;bottom:12vh;z-index:9998;pointer-events:none;width:210px}
+    .run svg{width:100%;overflow:visible}
+    .run .leg{animation:stride .42s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+    .run .b{animation-delay:-.21s}
+    .run .c{animation-direction:alternate-reverse}
+    @keyframes stride{from{transform:rotate(-42deg)}to{transform:rotate(42deg)}}
+
+    html.day{background:#ededed;filter:invert(1) hue-rotate(180deg)}
+    html.day :is(img,video,iframe){filter:invert(1) hue-rotate(180deg)}
+    html.day :is(.nav,.hero,.den,.run,.flag,.snd){filter:invert(1) hue-rotate(180deg)}
+    html.day .hero{background:#121212}
+    html.day .hero :is(img,video,iframe){filter:none}
+    ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+    @media (max-width:600px){.den{width:80px;font-size:15px}.run{width:140px}}
+    @media (prefers-reduced-motion:reduce){.den *,.flag *{animation:none!important}}
+  </style>
 </head>
 
 <body>
@@ -658,11 +703,14 @@
     const data = { hover: 'SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMQAAAAAAAAAAAAAA//tQwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAFAAAE5ABVVVVVVVVVVVVVVVVVVVVVVVVVf39/f39/f39/f39/f39/f39/f3+qqqqqqqqqqqqqqqqqqqqqqqqqqtXV1dXV1dXV1dXV1dXV1dXV1dXV//////////////////////////8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJAS/AAAAAAAABORrZkcFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7UMQAAAo8dVJ0xIABeJTrlzLwAAAAE6AJg3LbRIBACAiRHBgscpN/ojR0QAEAAAADAYFYrFYrFYrRzpGjRtz2oMI0aNGKydGjJxQKEDDufiAHwfB8HwcOFwfg+/R/lABoB//8oCADAABYCxQ1IELFY4QEw4Skh1YWRR/sEto/sYlPBPga0BRWjJFGL0rpQqWlDSfsSukbVbGxFi9UskhuqHxcQLZ1SBeLiMqtwY2LYzqF9atijDWF1wEsSEWgU4RKze6SBg4AAAl3gDIJUjj/+1LEBYALlHtXXPSACXoVKzTzDeH7mNpC0smF9afnTpHMbW2ITgWR3ReTIjk/397jdLEDFxz0z2pSlsHwqEG5VTw44Fmfh17a6AjX6msGBuCLnH2P8OpkSP7HfX//2bjO0V1v9hTpcdeAJKALd4EzQkuzcxl+HCaSOU6beqhXsGG1O8DdLXIA5HbOyckirc9IAyEIofgRO2NQYLBupH3RFMRhL5F8QRiFdVgCyAz3N7t/db5en8MNvpiLay3blvd5KFz2YKpxNXEAAAAl4EsDIP/7UsQFgAuIv1emGG/Bc5mq/PYMONwoMw4CBCbH8rFxaPhf/yUaUOYmhCASfJheN2KiGEoJO2aYXZj1q+lZMgV0sbb1bmp2k81kRuVBMWGU/cd4ceXhfp0O7mCOxTUIHZ+se8ophJSIUiYUQBABl4JpYC2hUIJJEUDK4nAyEIyHcxOTwycMjlRMYCCkxVUFBaAjcFKJtRtqup0BVVtCsZMsuUMpYcYKAkX/l0lUvBUSpQ0iBix8mBT0kmFbFdOR1mx9VNVCMmhzMAAAAbwVx9o0//tSxAaAi/DNReeYT8l2GSVsxJm40lGTBNzNxkrhBKZHKXwlcpMCB2Y6jXRpgrX9HLpnRnL39+t8p5nEmkUlVfnbaqx5Zr+9mKW/71RgcBtjYbVNmYy6/xEPfta3/e6/fZxUlZTalVAIZcABNgHIPjH+4nB0fW9nFRCFWipgmKufAmpERBYNImo3NDHFkSbKHY3FCIR17sWaUFyVEia4VFMDgq4JHAxMAoySJEpY5I4lZGarZmecSkKqeRQKuBrK80RETesAZRCCASnApMsdWuT/+1LEBgPHJHUVQYR2EAAANIAAAAR+TVek1La0vNSAgrr/ykyxYCcSz2ngqCzyokAoC2j6/lm1o/Qy0KjPp/8f2vUqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==', tap: 'SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMQAAAAAAAAAAAAAA//tQwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAFAAAE5ABVVVVVVVVVVVVVVVVVVVVVVVVVf39/f39/f39/f39/f39/f39/f3+qqqqqqqqqqqqqqqqqqqqqqqqqqtXV1dXV1dXV1dXV1dXV1dXV1dXV//////////////////////////8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJAKGAAAAAAAABOR9Ih5UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7UMQAAApMTTB1tgABe5TsNzLwCwACoADkXsBS5mz0dZmHvcB62AdE/GtGhMMGEDBjgwYgCIaOJGIxDDkATAmDcSxLMz9/F69/8YWLFi98PxODgIBiCAPg+H+UBAMP5QMcP/EAIOPgAASu6Wzaf7+8AAAAAGvQATVHhYAgQQmpI/X+KdIikdo1HtN6PlGsLKg0a1GEP57AtDc2QiyLUJwp1lZd3c7w4lCuPVVTZbavVBrSKgtCOUyokexYMWT41q+filcydVU+oaTFJeOr0gb/+1LEBINLDIscHceACYETYwXcpLivRz6ZGUH2YCFxfYdCpiMVMsMBAFMBHJIcgArcl9CvlMcqtLgXRIIku6GpV1GN1d4XUGROp1/Vfa72j2b7yyUvE1eT218f799x29f3bUU3QTkAcRkOzDUUzBYVjBMwzEMejLaA65HuCrEEa1lgDFCKoyXCAhk6xVH0Jqh7uM34+bU3QZwzeGwTAsDxsCRYBiJps2BoULtoehKlz0D2tz18/Hc97essxl9fRhq23Gtkmj0YQwMCxgwOJh2Hxv/7UsQGA8uYeRQO5eVBRpChQe0wMEmRxjeIBs0HXUcqzeAZZdaIJjJl1TGLHgYizlFFyWDC3F6ckaX02BMnJClCcLCukxU6h9D+Rz6Cy6WcMMzE+halfT+N5QWFjI48gikNTHzuTNg4EgwXwPzLZzRJjvZwzSZYIFgRlQxjgSaQWBsTaex9VVFmHBCPApNQAQVH0vh7ANQ7SVg+KpkdWhxlLVbrXFVAaaaetWuWvXrXm11rlPsislU2eQCfMCaAZTYDxORGc0Mg5QY4dA8/I9to//tSxAyDzHyQ9A/zQAGLD50CvvAA2CUqkDLiEky3JjjZoC4CKootbbEqZhyEpmXX4f5grY4Jd2Qu77LZbOTtWNRGPUF6fjczy5T/cyt0/6r/jV5zLesub59VbmvD1sbcd2YODmGAC7BiPwSIYM8CZGCAAppgQIDeYDOAnmANgGQGAICAAOSBWOmKy2YlkPtJQ5yTR6mSoXhKhDnCMnVChMVeJUaTK+ywwHJiQ6O+zWR9uFGtnUJ9vGXoLCWWe5vzq/9SRIVDocAomEoEAYCAIAL/+1LEBwAMTMc/uamAETKJI5eeYAB5PSir0xwVi3//TjJAua/8PMMHMuB2hjcRT8EQAGgALh9NOwYmCpgNRAsn+hd4YxDfwxQHxCi//i4x/IEOAgBH//5uVy4iWi+Yf8OA6BBU//9g1LkgUAAuwNoFULE5nKdMRii2fK5XM12FWhRYKASOHAwCRYkSryRIhUFVA0eESwV4NLDawVcDTgaPCUNiU6oGp6Jf+e4KyUse4K///EXKnUxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqg==', whoosh: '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' };
     const saved = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
     const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-    let muted = saved('muted', 'no') === 'yes', windOn = saved('wind', 'off') === 'on';
+    let muted = saved('muted', 'no') === 'yes', windOn = saved('wind2', 'on') === 'on';
     const ac = new AudioContext(), master = ac.createGain(), air = ac.createGain(), buf = {};
     master.connect(ac.destination);
     air.gain.value = 0;
-    air.connect(master);
+    const far = ac.createBiquadFilter();
+    far.type = 'lowpass';
+    far.frequency.value = 420;
+    air.connect(far).connect(master);
     const decode = bytes => ac.decodeAudioData(bytes);
     Object.entries(data).forEach(async ([k, v]) => {
       buf[k] = await decode(Uint8Array.from(atob(v), c => c.charCodeAt(0)).buffer);
@@ -672,7 +720,16 @@
       if (muted || ac.state !== 'running' || !buf[name]) return;
       const s = ac.createBufferSource(), g = ac.createGain();
       s.buffer = buf[name];
-      s.playbackRate.value = .93 + Math.random() * .14; // small pitch changes
+      s.playbackRate.value = (.93 + Math.random() * .14) * (name === 'tap' ? .6 : 1); // small pitch changes
+      if (name === 'tap') {
+        const o = ac.createOscillator(), e = ac.createGain(), t = ac.currentTime;
+        o.frequency.value = 62 + Math.random() * 6;
+        e.gain.setValueAtTime(0, t);
+        e.gain.linearRampToValueAtTime(.16, t + .03);
+        e.gain.exponentialRampToValueAtTime(.001, t + .9);
+        o.connect(e).connect(master);
+        o.start(t); o.stop(t + 1);
+      }
       g.gain.value = volume;
       s.connect(g).connect(master);
       s.start();
@@ -700,23 +757,29 @@
 
     const box = Object.assign(document.createElement('div'), { className: 'snd' });
     const button = () => box.appendChild(Object.assign(document.createElement('button'), { type: 'button' }));
-    const windBtn = button(), muteBtn = button();
+    const muteBtn = button();
+    const windBtn = Object.assign(document.createElement('button'), { type: 'button', className: 'flag' });
+    windBtn.innerHTML = '<svg viewBox="0 0 60 70" width="44" height="52" aria-hidden="true"><path d="M8 68V4" stroke="#8d877c" stroke-width="3"/><path d="M8 1l4 7H4z" fill="#b9b2a4"/><path class="cloth" d="M10 10C24 4 34 18 56 10L46 20l9 9C36 36 24 22 10 30Z" fill="#7d4a3c"/></svg><span></span>';
+    document.body.append(windBtn);
     const label = () => {
       muteBtn.textContent = muted ? 'Unmute' : 'Mute';
-      windBtn.textContent = windOn && !muted ? 'Wind: on' : 'Wind: off';
+      const blowing = windOn && !muted;
+      windBtn.classList.toggle('still', !blowing);
+      windBtn.querySelector('span').textContent = blowing ? 'Still the wind' : 'Raise the wind';
+      windBtn.setAttribute('aria-label', windBtn.querySelector('span').textContent);
     };
     const update = () => {
       const modal = document.getElementById('modal');
       const busy = (modal && !modal.hidden) || [...document.querySelectorAll('video')].some(v => !v.paused && !v.muted);
       startWind();
-      air.gain.setTargetAtTime(windOn && !muted && !busy ? .22 : 0, ac.currentTime, busy ? .1 : 1);
+      air.gain.setTargetAtTime(windOn && !muted && !busy ? .2 : 0, ac.currentTime, busy ? 1.1 : 1.8);
     };
     muteBtn.addEventListener('click', () => { muted = !muted; keep('muted', muted ? 'yes' : 'no'); label(); update(); });
     windBtn.addEventListener('click', () => {
       windOn = muted ? true : !windOn;
       muted = false;
       keep('muted', 'no');
-      keep('wind', windOn ? 'on' : 'off');
+      keep('wind2', windOn ? 'on' : 'off');
       label();
       ac.resume().then(update);
     });
@@ -736,7 +799,7 @@
       lastEl = el;
     });
     addEventListener('click', e => {
-      if (box.contains(e.target)) return;
+      if (box.contains(e.target) || windBtn.contains(e.target)) return;
       if (e.target.closest('a[href^="#"]')) play('whoosh', .22);
       else if (e.target.closest(target + ', #mClose')) play('tap', .25);
     }, true);
@@ -745,6 +808,90 @@
       .observe(modal, { attributes: true, attributeFilter: ['hidden'] });
     document.addEventListener('visibilitychange', () => (document.hidden ? ac.suspend() : ac.resume()));
     setInterval(update, 500);
+  </script>
+  <script type="module">
+    // Sköll chases the sun; Hati chases the moon
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const heavy = 'cubic-bezier(.16,1,.3,1)';
+    const wolves = {
+      skoll: { name: 'Sköll', coat: '#4a3a30', mane: '#7a5a42', eye: '#f0b452',
+        orb: '<circle cx="12" cy="30" r="9" fill="#d9a24a"/><circle cx="12" cy="30" r="14" fill="none" stroke="#d9a24a" stroke-width="2" stroke-dasharray="2 5"/>' },
+      hati: { name: 'Hati', coat: '#39404a', mane: '#6b7482', eye: '#bcd3e6',
+        orb: '<path d="M17 20a11 11 0 1 0 3 19a9 9 0 0 1-3-19z" fill="#cfd3d6"/>' }
+    };
+    const sitting = w => `<svg viewBox="0 0 120 112" aria-hidden="true" stroke="#d8d2c4" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round">
+      <g class="orb">${w.orb}</g>
+      <path class="tail" fill="${w.mane}" d="M82 100C108 104 120 86 112 66C111 82 100 90 82 88Z"/>
+      <g class="chest"><path fill="${w.coat}" d="M44 56C34 68 34 86 38 108H48L52 86L55 108H66L66 96C70 110 96 112 98 98C100 78 84 60 66 52Z"/>
+      <path fill="${w.mane}" d="M40 60L45 74L48 68L53 82L57 70L64 76L62 55Z"/></g>
+      <g class="head"><path class="ear" fill="${w.coat}" d="M54 28L66 4L68 36Z"/><path fill="${w.coat}" d="M36 28L24 6L22 38Z"/>
+      <path fill="${w.coat}" d="M22 34Q45 14 68 34L74 50L62 50L64 60L52 58L45 70L38 58L26 60L28 50L16 50Z"/>
+      <path fill="${w.mane}" d="M36 46L45 38L54 46L49 64L45 68L41 64Z"/><path fill="#111" stroke="none" d="M40 60h10l-5 6z"/>
+      <g class="eyes" fill="${w.eye}" stroke="none"><path d="M29 38l11 3l-3 5z"/><path d="M61 38l-11 3l3 5z"/></g></g></svg>`;
+    const running = w => `<svg viewBox="0 0 170 90" aria-hidden="true" stroke="#d8d2c4" stroke-opacity=".5" stroke-linejoin="round">
+      <g fill="${w.mane}"><path class="leg b" d="M58 52l9 2l-6 30h-7z"/><path class="leg c" d="M118 52l10 2l-3 30h-7z"/></g>
+      <path fill="${w.coat}" d="M4 44L26 30L30 14L40 28L48 16L52 32Q80 26 108 36Q134 28 168 18Q154 44 132 46Q128 62 112 58Q88 52 70 62Q48 66 40 50L20 52Z"/>
+      <path fill="${w.mane}" d="M38 30L56 24L54 34L72 28L66 40L48 48Z"/><path fill="${w.eye}" stroke="none" d="M22 36l10-2l-4 6z"/>
+      <g fill="${w.coat}"><path class="leg" d="M48 54l10 2l-8 32h-7z"/><path class="leg b" d="M108 52l12 2l-5 34h-7z"/></g></svg>`;
+
+    let den, busy = false;
+    // the wolf walks in from beyond the right edge, then sits and waits
+    const arrive = key => {
+      const w = wolves[key];
+      den = Object.assign(document.createElement('button'), { type: 'button', className: 'den' });
+      den.setAttribute('aria-label', `Call ${w.name}: switch to ${key === 'skoll' ? 'light' : 'dark'} mode`);
+      den.innerHTML = `<b>Call ${w.name}</b>${sitting(w)}`;
+      den.addEventListener('click', () => hunt(key));
+      document.body.append(den);
+      if (!calm) den.animate(
+        [{ translate: '160px 0' }, { translate: '120px -10px' }, { translate: '80px 0' }, { translate: '40px -8px' }, { translate: '0 0' }],
+        { duration: 2200, easing: 'ease-out', fill: 'backwards' });
+    };
+
+    // three claw marks, then the new sky tears in from the right
+    const tear = async day => {
+      const flip = () => document.documentElement.classList.toggle('day', day);
+      if (calm || !document.startViewTransition) return flip();
+      const t = document.startViewTransition(flip);
+      await t.ready;
+      const edge = x => {
+        const pts = [];
+        for (let i = 0; i <= 10; i++) pts.push(`${x + (i % 2 ? 9 : -4) + i}% ${i * 10}%`);
+        return `polygon(${pts.join(',')},130% 100%,130% 0)`;
+      };
+      document.documentElement.animate({ clipPath: [edge(110), edge(-30)] },
+        { duration: 1300, easing: 'cubic-bezier(.7,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      await t.finished;
+    };
+
+    const hunt = async key => {
+      if (busy) return;
+      busy = true;
+      const w = wolves[key], old = den;
+      if (!calm) {
+        // crouch, then launch: sun or moon flees, the wolf follows
+        await old.animate([{ scale: 1 }, { scale: '1.12 .82', offset: .6 }, { scale: '.9 1.15', translate: '-40px -50px', opacity: 0 }],
+          { duration: 700, easing: 'ease-in', fill: 'forwards' }).finished;
+        const prey = Object.assign(document.createElement('div'), { className: 'run' });
+        prey.style.width = '64px';
+        prey.innerHTML = `<svg viewBox="-4 14 34 34">${w.orb}</svg>`;
+        const hunter = Object.assign(document.createElement('div'), { className: 'run', innerHTML: running(w) });
+        document.body.append(prey, hunter);
+        const W = innerWidth;
+        prey.animate([{ translate: `${W - 90}px -20px` }, { translate: `${W * .45}px -30vh` }, { translate: '-120px -8vh' }],
+          { duration: 1700, easing: 'ease-in-out', fill: 'both' }).onfinish = () => prey.remove();
+        const chase = hunter.animate(
+          [{ translate: `${W}px 0` }, { translate: `${W * .6}px -16vh`, rotate: '6deg' }, { translate: `${W * .3}px 0`, rotate: '-5deg' }, { translate: '-260px -6vh' }],
+          { duration: 1900, delay: 150, easing: 'cubic-bezier(.35,.1,.6,1)', fill: 'both' });
+        chase.finished.then(() => hunter.remove());
+        await new Promise(r => setTimeout(r, 1150));
+      }
+      old.remove();
+      await tear(key === 'skoll');
+      arrive(key === 'skoll' ? 'hati' : 'skoll');
+      busy = false;
+    };
+    setTimeout(() => arrive('skoll'), 1800);
   </script>
 </body>
 
